@@ -1,1 +1,2534 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-palette="galaxy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 开发学习工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Space+Grotesk:wght@500..700&family=Sora:wght@500..800&family=Manrope:wght@500..800&family=Fraunces:opsz,wght@9..144,500..700&family=JetBrains+Mono:wght@400..800&family=Noto+Sans+SC:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   设计语言参考：
+   · shadcn/ui        —— zinc 令牌系统 / alpha 描边 / 命令面板 / 焦点环
+   · roadmap.sh       —— 深色优先的学习平台 / 逐主题进度
+   · Linear           —— 毛玻璃吸顶 / 卡片顶部高光 / 辉光点缀
+   ========================================================== */
+:root{
+  --font-ui:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-display:"Space Grotesk","Inter","SF Pro Display","Segoe UI Variable Display","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code","SF Mono",Consolas,monospace;
+  --bg:#09090c; --bg-2:#0b0b10;
+  --card:#101013; --card-2:#141419; --raise:#1a1a21;
+  --text:#f4f4f5; --muted:#a1a1aa; --faint:#63636d;
+  --line:rgba(228,228,231,.10); --line-2:rgba(228,228,231,.22);
+  --soft:rgba(228,228,231,.07);
+  --primary:#8a90a8; --primary-2:#aeb4c6;
+  --ring:rgba(138,144,168,.40);
+  --grad:linear-gradient(135deg,#8a90a8,#b3b9cb);
+  --glowc:138,144,168;
+  --amb1:rgba(var(--glowc),.11); --amb2:rgba(168,158,185,.08);
+  --shadow-card:0 1px 0 rgba(255,255,255,.045) inset,0 1px 2px rgba(0,0,0,.45),0 18px 44px -18px rgba(0,0,0,.55);
+  --shadow-pop:0 32px 90px -24px rgba(0,0,0,.8);
+  --topline:rgba(255,255,255,.09);
+  --grain:.03;
+  --radius:16px;
+}
+[data-theme="light"]{
+  --bg:#fafafa; --bg-2:#f4f4f5;
+  --card:#ffffff; --card-2:#fafafa; --raise:#f4f4f5;
+  --text:#18181b; --muted:#52525b; --faint:#a1a1aa;
+  --line:rgba(24,24,27,.08); --line-2:rgba(24,24,27,.18);
+  --soft:rgba(24,24,27,.04);
+  --shadow-card:0 1px 2px rgba(16,20,40,.04),0 14px 36px -14px rgba(16,20,40,.1);
+  --shadow-pop:0 34px 90px -24px rgba(16,20,40,.28);
+  --topline:rgba(255,255,255,.85);
+  --grain:.02;
+  --amb1:rgba(var(--glowc),.10); --amb2:rgba(160,140,190,.07);
+}
+/* ============ 主题工厂（theme-factory 主题库 · 5 套可切换） ============ */
+/* Midnight Galaxy —— 深紫宇宙，默认主题 */
+html[data-palette="galaxy"]{
+  --bg:#120e1b; --bg-2:#150f21;
+  --card:#1a1328; --card-2:#1f1832; --raise:#271e3f;
+  --text:#f3effc; --muted:#a99ccb; --faint:#6f6394;
+  --line:rgba(190,170,240,.11); --line-2:rgba(190,170,240,.25); --soft:rgba(190,170,240,.08);
+  --primary:#a48fc8; --primary-2:#c5aede; --ring:rgba(164,143,200,.42);
+  --grad:linear-gradient(135deg,#a48fc8,#c5aede);
+  --glowc:164,143,200;
+  --amb1:rgba(164,143,200,.15); --amb2:rgba(126,104,170,.14);
+}
+html[data-palette="galaxy"][data-theme="light"]{
+  --bg:#f6f4fb; --bg-2:#efeaf8;
+  --card:#ffffff; --card-2:#f8f6fd; --raise:#f1ecfa;
+  --text:#241b38; --muted:#5e5480; --faint:#958bb5;
+  --line:rgba(90,60,160,.10); --line-2:rgba(90,60,160,.22); --soft:rgba(90,60,160,.05);
+  --primary:#77639f; --primary-2:#9a7fc0;
+  --amb1:rgba(130,110,180,.09); --amb2:rgba(170,140,210,.06);
+}
+/* Tech Innovation —— 电光蓝 × 霓虹青 */
+html[data-palette="tech"]{
+  --bg:#0d1013; --bg-2:#0f1317;
+  --card:#14181d; --card-2:#181d23; --raise:#1f252c;
+  --text:#f2f6f9; --muted:#9aa7b4; --faint:#5d6a76;
+  --line:rgba(140,190,255,.10); --line-2:rgba(140,190,255,.22); --soft:rgba(140,190,255,.07);
+  --primary:#7d94b8; --primary-2:#a3c4d4; --ring:rgba(125,148,184,.40);
+  --grad:linear-gradient(135deg,#7d94b8,#a3c4d4);
+  --glowc:125,148,184;
+  --amb1:rgba(110,140,185,.12); --amb2:rgba(140,180,195,.07);
+  --font-display:"Sora","Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+html[data-palette="tech"][data-theme="light"]{
+  --bg:#f2f6fa; --bg-2:#e9eff6;
+  --card:#ffffff; --card-2:#f6f9fc; --raise:#eef3f8;
+  --text:#152230; --muted:#4f6172; --faint:#8fa0af;
+  --line:rgba(20,50,90,.09); --line-2:rgba(20,50,90,.20); --soft:rgba(20,50,90,.05);
+  --primary:#5c789c; --primary-2:#7497ab;
+  --amb1:rgba(110,140,185,.08); --amb2:rgba(140,180,195,.06);
+}
+/* Ocean Depths —— 深海军蓝 × 水鸭青 */
+html[data-palette="ocean"]{
+  --bg:#0f151d; --bg-2:#111823;
+  --card:#152030; --card-2:#19273a; --raise:#203049;
+  --text:#ecf5f4; --muted:#9cb9bd; --faint:#5e7b81;
+  --line:rgba(120,200,200,.11); --line-2:rgba(120,200,200,.24); --soft:rgba(120,200,200,.08);
+  --primary:#7fa89f; --primary-2:#a9c8bf; --ring:rgba(127,168,159,.42);
+  --grad:linear-gradient(135deg,#7fa89f,#a9c8bf);
+  --glowc:127,168,159;
+  --amb1:rgba(110,155,145,.15); --amb2:rgba(169,200,191,.08);
+  --font-display:"Manrope","Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+html[data-palette="ocean"][data-theme="light"]{
+  --bg:#f2f8f7; --bg-2:#e8f2f1;
+  --card:#ffffff; --card-2:#f4faf9; --raise:#ecf5f4;
+  --text:#12282c; --muted:#4c6a6e; --faint:#8aa4a7;
+  --line:rgba(10,60,60,.09); --line-2:rgba(10,60,60,.20); --soft:rgba(10,60,60,.05);
+  --primary:#5d8a80; --primary-2:#7fa89f;
+  --amb1:rgba(110,155,145,.09); --amb2:rgba(169,200,191,.10);
+}
+/* Sunset Boulevard —— 落日橘 × 衬线标题 */
+html[data-palette="sunset"]{
+  --bg:#131c22; --bg-2:#152129;
+  --card:#1a2a35; --card-2:#1e313e; --raise:#263c4a;
+  --text:#fbf1e8; --muted:#c4a99b; --faint:#7e6a5f;
+  --line:rgba(240,170,120,.12); --line-2:rgba(240,170,120,.26); --soft:rgba(240,170,120,.08);
+  --primary:#c78d75; --primary-2:#dcab8d; --ring:rgba(199,141,117,.42);
+  --grad:linear-gradient(135deg,#c78d75,#dcab8d);
+  --glowc:199,141,117;
+  --amb1:rgba(199,141,117,.13); --amb2:rgba(220,171,141,.08);
+  --font-display:"Fraunces","Georgia","Noto Serif SC","STSong",serif;
+}
+html[data-palette="sunset"][data-theme="light"]{
+  --bg:#fbf5ef; --bg-2:#f5ece2;
+  --card:#ffffff; --card-2:#fdf8f2; --raise:#f6eee4;
+  --text:#35271f; --muted:#6e584a; --faint:#a18c7d;
+  --line:rgba(90,50,20,.10); --line-2:rgba(90,50,20,.22); --soft:rgba(90,50,20,.05);
+  --primary:#ad6f52; --primary-2:#c08a6a;
+  --amb1:rgba(199,141,117,.09); --amb2:rgba(220,171,141,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-ui);background:var(--bg);color:var(--text);
+  line-height:1.68;font-size:15px;
+  transition:background-color .35s ease,color .35s ease;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+/* 环境光 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(720px 460px at 88% -80px,var(--amb1),transparent 68%),
+    radial-gradient(640px 480px at -8% 26%,var(--amb2),transparent 70%),
+    radial-gradient(900px 300px at 50% 118%,var(--amb1),transparent 70%);
+}
+[data-theme="light"] body::before{
+  background:
+    radial-gradient(720px 460px at 88% -80px,var(--amb1),transparent 68%),
+    radial-gradient(640px 480px at -8% 26%,var(--amb2),transparent 70%);
+}
+/* 胶片噪点 */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:998;opacity:var(--grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(var(--glowc),.35)}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:9px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+kbd{
+  font:600 10.5px var(--mono);padding:2px 6px;border-radius:5px;color:var(--muted);
+  border:1px solid var(--line-2);border-bottom-width:2px;background:var(--card-2);
+  white-space:nowrap;
+}
+mark{background:rgba(var(--glowc),.3);color:inherit;border-radius:3px;padding:0 1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 顶部阅读进度条 */
+#scrollbar{position:fixed;top:0;left:0;height:2px;width:0;z-index:200;background:var(--grad);box-shadow:0 0 10px rgba(var(--glowc),.7)}
+
+/* ============ 头部（毛玻璃吸顶） ============ */
+header{
+  position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb,var(--bg) 74%,transparent);
+  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  border-bottom:1px solid var(--line);
+  transition:background-color .35s ease,border-color .35s ease;
+}
+.header-inner{max-width:1220px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-mark{
+  width:38px;height:38px;border-radius:11px;background:var(--grad);
+  display:grid;place-items:center;font-size:19px;flex-shrink:0;
+  box-shadow:0 8px 20px -6px rgba(var(--glowc),.55),inset 0 1px 0 rgba(255,255,255,.32);
+  animation:floatEm 4s ease-in-out infinite;
+}
+@keyframes floatEm{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.logo .gt{
+  font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3;
+  background:linear-gradient(110deg,#a5b4fc,#d8b4fe,#a5b4fc);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 7s linear infinite;
+}
+[data-theme="light"] .logo .gt{background:linear-gradient(110deg,#4f46e5,#7c3aed,#4f46e5);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes shimmer{to{background-position:220% 0}}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--faint);letter-spacing:.01em}
+.header-stats{margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.stat{font-size:11px;color:var(--faint);line-height:1.35}
+.stat b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:700}
+.ring-box{position:relative;width:50px;height:50px;display:grid;place-items:center}
+.ring-svg{width:50px;height:50px;transform:rotate(-90deg);filter:drop-shadow(0 0 6px rgba(var(--glowc),.45))}
+.ring-svg .bgc{fill:none;stroke:var(--soft);stroke-width:5}
+.ring-svg .fgc{fill:none;stroke:url(#ringGrad);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1)}
+.ring-txt{position:absolute;font-size:11px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+.hbtn{
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  padding:6px 12px;border-radius:9px;font-size:12px;cursor:pointer;transition:.2s;font-family:var(--font-ui);
+}
+.hbtn:hover{color:var(--text);border-color:var(--line-2);background:var(--raise);transform:translateY(-1px)}
+.hbtn.danger:hover{color:#f87171;border-color:rgba(248,113,113,.5)}
+select.hbtn.pal{
+  appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:600;color:var(--muted);
+  padding-right:26px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;
+}
+select.hbtn.pal:hover{color:var(--text)}
+select.hbtn.pal option{background:var(--card);color:var(--text)}
+/* 搜索触发器（shadcn 命令面板风格） */
+.search-trigger{
+  display:flex;align-items:center;gap:9px;min-width:250px;
+  padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:11px;
+  background:var(--soft);color:var(--faint);cursor:pointer;transition:.2s;font-family:var(--font-ui);
+  font-size:13px;
+}
+.search-trigger:hover{border-color:var(--line-2);background:var(--raise);color:var(--muted)}
+.search-trigger svg{flex-shrink:0;opacity:.75}
+.search-trigger .st-txt{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-trigger .st-keys{display:flex;gap:3px}
+
+/* ============ 指南 ============ */
+.guide{
+  max-width:1220px;margin:18px auto 0;padding:15px 22px;position:relative;z-index:1;
+  background:color-mix(in srgb,var(--card) 82%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-card);
+}
+.guide h4{font-size:13.5px;margin-bottom:4px;color:var(--primary);letter-spacing:-.01em}
+.guide ul{margin:6px 0 0 18px;font-size:13px;color:var(--muted)}
+.guide li{margin:3px 0}
+.guide .ico{position:absolute;left:22px;top:16px;font-size:17px}
+.guide .close{position:absolute;top:9px;right:13px;border:none;background:none;font-size:14px;color:var(--faint);cursor:pointer;transition:.2s}
+.guide .close:hover{color:var(--text)}
+
+/* ============ Stepper ============ */
+.stepper-wrap{max-width:1220px;margin:20px auto 0;padding:0 24px;overflow-x:auto;position:relative;z-index:1;scrollbar-width:thin}
+.stepper{display:flex;min-width:940px}
+.step{flex:1;cursor:pointer;position:relative;padding:0 8px 14px;text-align:center;transition:.2s}
+.step .dot{
+  width:44px;height:44px;border-radius:50%;margin:0 auto 8px;
+  background:var(--card);border:1px solid var(--line-2);
+  display:grid;place-items:center;font-size:19px;
+  transition:.3s cubic-bezier(.34,1.56,.64,1);position:relative;z-index:2;
+  box-shadow:0 4px 14px -6px rgba(0,0,0,.4);
+}
+.step .lbl{font-size:12.5px;font-weight:600;color:var(--faint);letter-spacing:-.01em;transition:.2s}
+.step .pct{font-size:10.5px;color:var(--primary);font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}
+.step .bar{height:3px;border-radius:2px;background:var(--soft);margin-top:6px;overflow:hidden}
+.step .bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .5s;border-radius:2px}
+.step:not(:last-child)::before{
+  content:"";position:absolute;top:22px;left:calc(50% + 27px);right:calc(-50% + 27px);
+  height:1px;background:var(--line-2);z-index:1;
+}
+.step:hover .dot{border-color:var(--primary);transform:translateY(-3px)}
+.step.active .dot{border-color:var(--primary);box-shadow:0 0 0 4px var(--ring),0 4px 14px -6px rgba(0,0,0,.4)}
+.step.active .lbl{color:var(--text)}
+.step.done .dot{background:var(--grad);border-color:transparent;animation:popIn .4s;box-shadow:0 6px 18px -6px rgba(var(--glowc),.6)}
+@keyframes popIn{0%{transform:scale(.72)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* ============ 布局 ============ */
+.layout{max-width:1220px;margin:22px auto 70px;padding:0 24px;display:grid;grid-template-columns:274px 1fr;gap:26px;align-items:start;position:relative;z-index:1}
+aside{position:sticky;top:86px;display:flex;flex-direction:column;gap:5px}
+.side-title{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.14em;margin:0 0 4px 10px;text-transform:uppercase}
+.side-item{
+  display:flex;align-items:center;gap:12px;padding:9px 11px;border-radius:12px;
+  border:1px solid transparent;cursor:pointer;transition:.2s;position:relative;
+}
+.side-item:hover{background:var(--soft)}
+.side-item.active{background:var(--card);border-color:var(--line);box-shadow:var(--shadow-card)}
+.side-item.active::before{
+  content:"";position:absolute;left:-1px;top:9px;bottom:9px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:0 0 8px var(--c1);
+}
+.side-item .n{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;font-size:16px;
+  display:grid;place-items:center;background:var(--soft);transition:.25s;
+}
+.side-item.active .n{background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 4px 12px -4px var(--c1)}
+.side-item .t{flex:1;min-width:0}
+.side-item .t b{display:block;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.side-item .t span{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.side-item .t .mini-bar{height:2.5px;background:var(--soft);border-radius:2px;margin-top:5px;overflow:hidden}
+.side-item .t .mini-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));width:0;transition:width .4s}
+.side-hint{font-size:11px;color:var(--faint);text-align:center;margin-top:8px;padding:9px 8px;border:1px dashed var(--line);border-radius:11px;line-height:2}
+
+/* ============ 阶段内容 ============ */
+.stage-wrap{animation:fadeSlide .45s ease both}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.stage-hero{
+  background:linear-gradient(180deg,var(--card-2),var(--card));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 30px;box-shadow:var(--shadow-card);position:relative;overflow:hidden;
+  transition:background .35s ease,border-color .35s ease;
+}
+.stage-hero::before{ /* 顶部高光线（Linear 卡片技巧） */
+  content:"";position:absolute;left:14%;right:14%;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--topline),transparent);
+}
+.stage-hero::after{ /* 阶段色环境光晕 + 点阵 */
+  content:"";position:absolute;right:-60px;top:-70px;width:340px;height:280px;pointer-events:none;
+  background:
+    radial-gradient(340px 220px at 70% 30%,color-mix(in srgb,var(--c1) 16%,transparent),transparent 70%),
+    radial-gradient(color-mix(in srgb,var(--c1) 26%,transparent) 1px,transparent 1.5px);
+  background-size:auto,20px 20px;
+  -webkit-mask-image:radial-gradient(240px 200px at 70% 30%,#000,transparent 75%);
+  mask-image:radial-gradient(240px 200px at 70% 30%,#000,transparent 75%);
+}
+.stage-hero .row{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
+.stage-hero .big-em{font-size:44px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.stage-hero h1{font-size:23px;font-weight:800;letter-spacing:-.025em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stage-hero .tagline{color:var(--muted);margin-top:6px;font-size:14px;max-width:660px}
+.meta-chips{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.chip{
+  font-size:11.5px;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--muted);
+  border:1px solid var(--line);font-variant-numeric:tabular-nums;
+}
+.chip b{color:var(--c1);font-weight:700}
+.stage-progress{margin-top:19px;padding-top:16px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:12px}
+.stage-progress .pb{flex:1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.2) inset}
+.stage-progress .pb i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));width:0;transition:width .5s;border-radius:3px;box-shadow:0 0 10px -1px var(--c1)}
+.stage-progress span{font-size:12.5px;font-weight:700;color:var(--c1);white-space:nowrap;font-variant-numeric:tabular-nums}
+.done-celebrate{
+  text-align:center;padding:18px;border-radius:12px;margin-top:16px;font-size:14px;font-weight:650;display:none;
+  background:rgba(127,168,147,.10);border:1px solid rgba(127,168,147,.32);color:#8fb8a3;
+  animation:popIn .5s;
+}
+[data-theme="light"] .done-celebrate{background:#eff5f1;border-color:#cfe0d5;color:#4a7a62}
+
+/* 卡片 */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:23px 25px;margin-top:18px;box-shadow:var(--shadow-card);position:relative;
+  transition:background-color .35s ease,border-color .35s ease;
+}
+.card::before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--topline),transparent);border-radius:1px}
+.card > h2{font-size:16px;font-weight:750;letter-spacing:-.02em;display:flex;align-items:center;gap:11px;margin-bottom:7px}
+.card > h2 .ic{
+  width:31px;height:31px;border-radius:9px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;
+  display:inline-grid;place-items:center;font-size:14px;flex-shrink:0;
+  box-shadow:0 4px 12px -3px var(--c1),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.card .hint{font-size:12.5px;color:var(--faint);margin-bottom:12px}
+
+/* 滚动渐显 */
+.reveal{opacity:0;transform:translateY(16px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s ease}
+
+/* 搜索命中闪烁 */
+.flash{animation:flashHi 1.7s ease}
+@keyframes flashHi{0%,100%{box-shadow:none}18%,55%{box-shadow:0 0 0 3px var(--ring)}}
+
+/* 第一性原理 */
+.axioms{display:flex;flex-direction:column;gap:8px}
+.axiom{
+  display:flex;gap:13px;padding:13px 15px;border-radius:12px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 7%,transparent),transparent 65%);
+  border:1px solid var(--line);transition:.2s;
+}
+.axiom:hover{border-color:color-mix(in srgb,var(--c1) 45%,var(--line));transform:translateX(2px)}
+.axiom .ax-ic{
+  font-size:15px;flex-shrink:0;margin-top:1px;width:30px;height:30px;border-radius:8px;
+  display:grid;place-items:center;background:color-mix(in srgb,var(--c1) 14%,transparent);
+}
+.axiom b{font-size:13.5px;display:block;letter-spacing:-.01em}
+.axiom p{font-size:12.8px;color:var(--muted);margin-top:3px}
+
+/* 目标 */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:9px;list-style:none}
+.goals li{
+  background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:11px 14px 11px 36px;
+  font-size:13.2px;display:flex;gap:8px;transition:.2s;position:relative
+}
+.goals li:hover{border-color:color-mix(in srgb,var(--c1) 40%,var(--line));transform:translateY(-2px)}
+.goals li::before{
+  content:"";position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;background:var(--c1);opacity:.75;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* 知识点 */
+.group{margin-top:18px}
+.group + .group{margin-top:24px}
+.group h3{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.group h3 .gn{
+  background:color-mix(in srgb,var(--c1) 13%,transparent);color:var(--c1);
+  font-size:11px;padding:3px 12px;border-radius:999px;font-weight:750;
+  border:1px solid color-mix(in srgb,var(--c1) 28%,transparent);letter-spacing:.02em;
+}
+.items{display:flex;flex-direction:column;gap:6px}
+.item{
+  display:flex;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;
+  cursor:pointer;transition:.18s;background:var(--card);position:relative;
+}
+.item:hover{
+  border-color:color-mix(in srgb,var(--c1) 45%,var(--line));
+  background:color-mix(in srgb,var(--c1) 3.5%,var(--card));
+  transform:translateX(3px);
+}
+.item input{position:absolute;opacity:0;pointer-events:none}
+.item .box{
+  width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);flex-shrink:0;
+  margin-top:3px;transition:.18s;display:grid;place-items:center;font-size:12px;color:#fff;
+  background:var(--card-2);
+}
+.item input:checked ~ .box{
+  background:linear-gradient(135deg,var(--c1),var(--c2));border-color:transparent;
+  animation:popIn .35s;box-shadow:0 3px 10px -2px var(--c1);
+}
+.item input:checked ~ .box::after{content:"✓";font-weight:900}
+.item .txt b{font-size:13.8px;display:block;transition:.18s;letter-spacing:-.01em}
+.item .txt .d{font-size:12.8px;color:var(--muted);display:block;margin-top:2px;line-height:1.65}
+.item .txt .ana{
+  font-size:12.3px;display:block;margin-top:7px;padding:6px 11px;border-radius:9px;
+  background:color-mix(in srgb,var(--c1) 7%,transparent);border-left:3px solid var(--c1);color:var(--muted);
+  line-height:1.6;
+}
+.item input:checked ~ .txt b{text-decoration:line-through;color:var(--faint)}
+
+/* 对抗性审视 */
+.adv{display:flex;flex-direction:column;gap:9px}
+.adv-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.2s;background:var(--card)}
+.adv-item:hover{border-color:rgba(191,160,110,.45)}
+.adv-q{
+  padding:11px 15px;font-size:13.4px;font-weight:650;display:flex;gap:10px;align-items:flex-start;
+  background:linear-gradient(135deg,rgba(191,160,110,.08),transparent);cursor:pointer;letter-spacing:-.01em;
+}
+.adv-q::before{
+  content:"";width:15px;height:15px;flex-shrink:0;margin-top:3px;background:#bfa070;opacity:.85;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/%3E%3Cpath d='m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/%3E%3Cpath d='M7 21h10'/%3E%3Cpath d='M12 3v18'/%3E%3Cpath d='M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/%3E%3Cpath d='m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z'/%3E%3Cpath d='M7 21h10'/%3E%3Cpath d='M12 3v18'/%3E%3Cpath d='M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.adv-q .tog{margin-left:auto;flex-shrink:0;color:var(--faint);font-size:10px;transition:transform .3s}
+.adv-item.open .adv-q .tog{transform:rotate(180deg)}
+.adv-a{max-height:0;overflow:hidden;transition:max-height .4s ease;font-size:12.8px;color:var(--muted);background:var(--card)}
+.adv-item.open .adv-a{max-height:320px}
+.adv-a p{padding:11px 15px 13px 38px;border-top:1px dashed var(--line);line-height:1.7}
+
+/* 资源 */
+.res-list{display:flex;flex-direction:column;gap:7px}
+.res{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;transition:.18s;background:var(--card)}
+.res:hover{border-color:color-mix(in srgb,var(--c1) 45%,var(--line));transform:translateX(3px);background:color-mix(in srgb,var(--c1) 3%,var(--card))}
+.badge{font-size:10.5px;font-weight:750;padding:3px 9px;border-radius:6px;flex-shrink:0;letter-spacing:.04em;margin-top:2px;white-space:nowrap}
+.badge.gh{background:#17171c;color:#fafafa;border:1px solid rgba(255,255,255,.14)}
+[data-theme="light"] .badge.gh{border-color:rgba(0,0,0,.3)}
+.badge.doc{background:rgba(59,130,246,.14);color:#60a5fa}
+.badge.paper{background:rgba(245,158,11,.14);color:#fbbf24}
+.badge.blog{background:rgba(236,72,153,.13);color:#f472b6}
+.badge.video{background:rgba(239,68,68,.13);color:#f87171}
+.res .r-body{flex:1;min-width:0}
+.res .r-body a{font-size:13.8px;font-weight:650;letter-spacing:-.01em}
+.res .r-body p{font-size:12.4px;color:var(--muted);margin-top:2px}
+
+/* 避坑 */
+.pitfalls{list-style:none;margin-top:6px}
+.pitfalls li{
+  padding:10px 14px 10px 38px;position:relative;border-radius:11px;font-size:13.2px;margin-top:7px;
+  background:rgba(185,160,110,.08);border:1px solid rgba(185,160,110,.30);color:#cdb489;line-height:1.65;
+}
+[data-theme="light"] .pitfalls li{background:#faf7ee;border-color:#e3d9bd;color:#7d6a45}
+.pitfalls li::before{
+  content:"";position:absolute;left:13px;top:11px;width:15px;height:15px;background:#b3945e;opacity:.9;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* 底部导航 */
+.nav-btns{display:flex;justify-content:space-between;gap:14px;margin-top:26px}
+.nav-btns button{
+  flex:1;max-width:300px;padding:13px 18px;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);cursor:pointer;text-align:left;transition:.2s;font-size:12px;color:var(--faint);
+  font-family:var(--font-ui);box-shadow:var(--shadow-card);
+}
+.nav-btns button:not(:disabled):hover{border-color:var(--c1);transform:translateY(-2px);box-shadow:0 10px 26px -10px var(--c1)}
+.nav-btns button:disabled{opacity:.4;cursor:default}
+.nav-btns button b{display:block;font-size:14px;color:var(--text);font-weight:700;letter-spacing:-.01em}
+.nav-btns button.next{text-align:right}
+.nav-btns .dir{font-size:10.5px;color:var(--c1);font-weight:800;letter-spacing:.1em}
+
+footer{
+  text-align:center;padding:28px;font-size:11.5px;color:var(--faint);border-top:1px solid var(--line);
+  position:relative;z-index:1;line-height:2;
+}
+
+/* ============ 交互演示 ============ */
+.widget{border:1px solid var(--line);border-radius:14px;padding:19px;margin-top:14px;background:var(--bg-2);box-shadow:0 1px 2px rgba(0,0,0,.2) inset}
+.wbtn{
+  border:none;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;
+  padding:8px 18px;border-radius:10px;font-size:13px;font-weight:650;cursor:pointer;transition:.2s;
+  box-shadow:0 5px 16px -5px var(--c1),inset 0 1px 0 rgba(255,255,255,.22);font-family:var(--font-ui);
+}
+.wbtn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.wbtn:disabled{opacity:.45;cursor:default;transform:none}
+.wbtn.ghost{background:var(--card);color:var(--muted);border:1px solid var(--line-2);box-shadow:none}
+.wbtn.ghost:hover{color:var(--text);border-color:var(--c1)}
+.wbtn.glow{animation:glowPulse 1.5s infinite}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(191,160,110,.50)}50%{box-shadow:0 0 0 9px rgba(191,160,110,0)}}
+.w-cap{font-size:12.6px;color:var(--muted);margin-top:13px;line-height:1.75}
+
+/* Token 预测器 */
+.tk-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tk-chip{padding:5px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);font-size:12.5px;cursor:pointer;transition:.2s;color:var(--muted)}
+.tk-chip:hover{border-color:var(--c1);color:var(--text)}
+.tk-chip.on{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-color:transparent;box-shadow:0 4px 12px -4px var(--c1)}
+.tk-sentence{
+  font-size:19px;font-weight:750;letter-spacing:-.01em;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:14px 18px;margin-bottom:14px;min-height:56px;
+}
+.tk-pick{display:inline-block;animation:popIn .5s;color:var(--c1);padding:0 2px}
+.tk-caret{display:inline-block;width:2px;height:20px;background:var(--c1);vertical-align:-3px;margin-left:2px;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.tk-bars{display:flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.tk-row{display:grid;grid-template-columns:64px 1fr 96px;gap:10px;align-items:center;font-size:13px}
+.tk-row .tk-tok{font-family:var(--mono);font-weight:700}
+.tk-row .tk-track{height:13px;background:var(--soft);border-radius:7px;overflow:hidden}
+.tk-row .tk-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--c1),var(--c2));width:0;transition:width .45s ease}
+.tk-row .tk-p{font-size:11px;color:var(--faint);text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tk-ctrl{display:flex;align-items:center;gap:14px;margin:14px 0;flex-wrap:wrap;font-size:13px}
+.tk-ctrl input[type=range]{flex:1;min-width:150px;accent-color:var(--c1)}
+.tk-ctrl .tk-tv{font-family:var(--mono);font-weight:800;color:var(--c1);font-size:15px;min-width:44px;font-variant-numeric:tabular-nums}
+.tk-note{font-size:12.8px;margin-top:10px;padding:10px 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--muted);min-height:38px;line-height:1.65}
+
+/* RAG 流程 */
+.flow-lane{
+  display:flex;align-items:center;gap:4px;flex-wrap:wrap;position:relative;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px 13px 106px;margin-bottom:10px;
+}
+.flow-lane .lane-label{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  writing-mode:vertical-lr;font-size:10px;letter-spacing:.18em;color:var(--c1);font-weight:800;
+}
+.fnode{
+  padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--card);
+  font-size:12.3px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;text-align:center;
+}
+.fnode:hover{border-color:var(--c1);transform:translateY(-3px);box-shadow:0 6px 16px -6px var(--c1)}
+.fnode.hot{border-color:var(--c1);background:color-mix(in srgb,var(--c1) 10%,var(--card))}
+.farrow{position:relative;width:26px;height:2px;background:var(--line-2);flex-shrink:0}
+.farrow::after{content:"";position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--c1);animation:dotMove 1.4s linear infinite}
+@keyframes dotMove{from{left:0;opacity:1}to{left:calc(100% - 8px);opacity:.9}}
+.flow-link{text-align:center;font-size:12.3px;color:var(--muted);padding:4px 0 10px 94px;position:relative}
+.flow-link b{color:var(--c1)}
+.flow-cap{margin-top:12px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:46px;color:var(--muted);transition:.2s;line-height:1.65}
+.flow-cap.hot{border-color:var(--c1);color:var(--text)}
+
+/* 图状态机 */
+.graph-svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.g-node{fill:var(--card-2);stroke:var(--line-2);stroke-width:1.5;transition:.3s}
+.g-node.lit{stroke:var(--c1);stroke-width:2.5;filter:drop-shadow(0 0 7px var(--c1))}
+.g-txt{font-size:13px;fill:var(--text);font-weight:700;text-anchor:middle;font-family:var(--font-ui)}
+.g-sub{font-size:10.5px;fill:var(--muted);text-anchor:middle;font-family:var(--font-ui)}
+.g-edge{fill:none;stroke:var(--line-2);stroke-width:1.8;stroke-dasharray:6 5;animation:dashFlow 1.2s linear infinite}
+.g-edge.lit{stroke:var(--c1);animation-duration:.5s}
+@keyframes dashFlow{to{stroke-dashoffset:-11}}
+.g-lbl{font-size:10.5px;fill:var(--muted);text-anchor:middle;font-family:var(--font-ui)}
+.graph-cap{
+  margin-top:12px;font-size:13.2px;font-weight:650;text-align:center;color:var(--c1);letter-spacing:-.01em;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;transition:.3s;
+}
+
+/* ReAct 演示 */
+.react-log{
+  display:flex;flex-direction:column;gap:7px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:15px;min-height:150px;max-height:340px;overflow-y:auto;
+}
+.r-line{display:flex;gap:10px;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);animation:fadeSlide .35s ease both;line-height:1.6}
+.r-line .r-tag{flex-shrink:0;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:6px;height:fit-content;letter-spacing:.05em}
+.r-line.user{background:color-mix(in srgb,#7d94b8 8%,var(--card))}
+.r-line.user .r-tag{background:rgba(125,148,184,.16);color:#8fa8c4}
+.r-line.thought{border-style:dashed;border-color:var(--line-2)}
+.r-line.thought .r-tag{background:rgba(164,143,200,.16);color:#b7a3d4}
+.r-line.action{background:color-mix(in srgb,#bfa070 7%,var(--card))}
+.r-line.action .r-tag{background:rgba(191,160,110,.16);color:#c9ab72}
+.r-line.action .r-x{font-family:var(--mono);font-size:12.3px}
+.r-line.observation{background:color-mix(in srgb,#7fa893 7%,var(--card))}
+.r-line.observation .r-tag{background:rgba(127,168,147,.16);color:#8fb8a0}
+.r-line.observation .r-x{font-family:var(--mono);font-size:12.3px}
+.r-line.final{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 10%,var(--card)),var(--card));border-color:var(--c1)}
+.r-line.final .r-tag{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff}
+.r-x{color:var(--text)}
+.react-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);margin:10px 2px 0}
+.react-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* 上下文窗口 */
+.ctx-bar{display:flex;height:44px;border-radius:11px;overflow:hidden;background:var(--soft);border:1px solid var(--line-2);transition:.3s}
+.ctx-seg{
+  height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font-size:11px;font-weight:700;color:#fff;white-space:nowrap;
+  transition:width .6s cubic-bezier(.4,0,.2,1);position:relative;min-width:0;
+}
+.ctx-seg span{overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.ctx-free{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 6px,transparent 6px,transparent 12px);color:var(--faint)}
+.ctx-full .ctx-bar{animation:shake .4s;border-color:#ef4444}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctx-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ctx-lg{display:flex;align-items:center;gap:6px;font-size:11.8px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.ctx-lg i{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+.ctx-nums{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.3px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ctx-nums b{color:var(--c1);font-family:var(--mono)}
+.ctx-warn{
+  margin-top:12px;font-size:13px;padding:10px 14px;border-radius:10px;display:none;
+  background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.35);color:#f87171;line-height:1.65;
+}
+[data-theme="light"] .ctx-warn{background:#fef2f2;color:#b91c1c}
+
+/* ============ FAB / Toast / 彩带 ============ */
+.fab{
+  position:fixed;right:22px;bottom:22px;z-index:90;border:none;cursor:pointer;
+  background:var(--grad);color:#fff;padding:12px 19px;border-radius:999px;
+  font-size:13.5px;font-weight:700;box-shadow:0 12px 30px -8px rgba(var(--glowc),.65),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:.25s;display:flex;gap:7px;align-items:center;font-family:var(--font-ui);
+}
+.fab:hover{transform:translateY(-3px) scale(1.04);filter:brightness(1.08)}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(90px);
+  background:var(--grad);color:#fff;font-size:14px;font-weight:650;
+  padding:13px 26px;border-radius:999px;z-index:120;
+  box-shadow:0 16px 40px -10px rgba(var(--glowc),.7),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .45s cubic-bezier(.34,1.3,.64,1);pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:110}
+
+/* ============ 弹窗（术语表 + 命令面板共用语言） ============ */
+.modal-mask,.cmdk-mask{
+  position:fixed;inset:0;background:rgba(4,4,10,.6);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  z-index:130;display:none;align-items:flex-start;justify-content:center;
+}
+.modal-mask{padding:56px 18px}
+.cmdk-mask{padding:13vh 16px 16px}
+.modal-mask.show,.cmdk-mask.show{display:flex;animation:fadeIn .18s}
+.modal,.cmdk{
+  background:var(--card);border:1px solid var(--line-2);width:100%;
+  box-shadow:var(--shadow-pop);display:flex;flex-direction:column;overflow:hidden;
+  animation:popIn .22s;
+}
+.modal{max-width:640px;max-height:78vh;border-radius:16px}
+.cmdk{max-width:620px;max-height:62vh;border-radius:15px}
+.modal-head{padding:16px 20px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:15.5px;font-weight:750;letter-spacing:-.01em}
+.modal-head .msub{font-size:11.5px;color:var(--faint)}
+.modal-close{margin-left:auto;border:none;background:none;font-size:17px;cursor:pointer;color:var(--faint);transition:.2s}
+.modal-close:hover{color:var(--text)}
+.modal-search{
+  margin:12px 20px 4px;padding:10px 14px;border-radius:11px;border:1px solid var(--line);
+  background:var(--bg-2);color:var(--text);font-size:14px;outline:none;transition:.2s;width:calc(100% - 40px);
+  font-family:var(--font-ui);
+}
+.modal-search:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--ring)}
+.glossary{overflow-y:auto;padding:10px 20px 20px}
+.g-term{padding:10px 6px;border-bottom:1px dashed var(--line);animation:fadeSlide .25s both;border-radius:8px}
+.g-term:hover{background:var(--soft)}
+.g-term b{font-size:13.8px;letter-spacing:-.01em}
+.g-term .g-st{
+  font-size:10px;font-weight:750;color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent);
+  border-radius:5px;padding:2px 8px;margin-left:8px;white-space:nowrap;
+}
+.g-term p{font-size:12.6px;color:var(--muted);margin-top:3px;line-height:1.65}
+.g-empty{text-align:center;color:var(--faint);padding:30px 0;font-size:13.5px}
+
+/* ============ 命令面板（参考 shadcn cmdk） ============ */
+.cmdk-head{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.cmdk-head svg{flex-shrink:0;color:var(--faint)}
+.cmdk-head input{
+  flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;
+  font-family:var(--font-ui);letter-spacing:-.01em;
+}
+.cmdk-head input::placeholder{color:var(--faint)}
+.cmdk-body{overflow-y:auto;padding:8px;flex:1}
+.cmdk-group{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--faint);padding:9px 10px 4px;text-transform:uppercase}
+.cmdk-row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.12s}
+.cmdk-row.sel{background:var(--soft);border-color:var(--line)}
+.cmdk-row .c-ic{width:30px;height:30px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:14px;flex-shrink:0;transition:.15s}
+.cmdk-row.sel .c-ic{background:var(--grad);box-shadow:0 4px 10px -3px rgba(var(--glowc),.6)}
+.cmdk-row .c-tt{flex:1;min-width:0}
+.cmdk-row .c-tt b{display:block;font-size:13.4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.cmdk-row .c-tt span{font-size:11.3px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cmdk-row .c-kd{font-size:10px;font-weight:700;color:var(--faint);border:1px solid var(--line);padding:1px 7px;border-radius:5px;flex-shrink:0}
+.cmdk-row.sel .c-kd{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 40%,transparent)}
+.cmdk-empty{text-align:center;color:var(--faint);padding:34px 0;font-size:13.5px}
+.cmdk-foot{
+  display:flex;gap:16px;padding:9px 15px;border-top:1px solid var(--line);
+  font-size:11.3px;color:var(--faint);align-items:center;
+}
+.cmdk-foot .cf{display:flex;gap:5px;align-items:center}
+.cmdk-count{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* Evals 评测模拟器 */
+.ev-note{font-size:12.8px;margin-bottom:12px;padding:10px 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--muted);min-height:38px;line-height:1.65}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px}
+.ev-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:12.8px}
+.ev-item .ev-name{flex:1;color:var(--muted)}
+.ev-cell{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}
+.ev-cell.pass{background:rgba(16,185,129,.16);color:#34d399}
+[data-theme="light"] .ev-cell.pass{background:#d1fae5;color:#059669}
+.ev-cell.fail{background:rgba(239,68,68,.14);color:#f87171}
+[data-theme="light"] .ev-cell.fail{background:#fee2e2;color:#b91c1c}
+.ev-cell.wait{background:var(--soft);color:var(--faint)}
+.ev-cell.reg{box-shadow:0 0 0 2px rgba(191,160,110,.6)}
+.ev-reg{font-size:10px;font-weight:800;color:#c9a45e;letter-spacing:.05em}
+.ev-summary{margin-top:13px;font-size:13.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:42px;line-height:1.7}
+.ev-summary .ev-score{color:var(--c1);font-size:16px}
+.ev-compare{display:flex;flex-direction:column;gap:8px}
+.ev-bar-row{display:grid;grid-template-columns:170px 1fr 52px;gap:10px;align-items:center;font-size:12.5px}
+.ev-bar-lbl{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}
+.ev-bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.ev-bar-n{font-family:var(--mono);font-weight:700;color:var(--c1);text-align:right;font-variant-numeric:tabular-nums}
+.ev-compare-note{margin-top:10px;font-size:12.6px;color:var(--muted);line-height:1.65}
+@media (max-width:600px){.ev-bar-row{grid-template-columns:110px 1fr 46px}}
+
+/* ============================================================
+   排版精修（参考 tweakcn 高级预设 / Vercel Geist / Linear）
+============================================================ */
+body{
+  font-feature-settings:"cv02","cv03","cv04","cv11","ss01";
+  font-variation-settings:"opsz" 20;
+  letter-spacing:.001em;
+}
+h1,h2,h3,.logo .gt,.guide h4,.modal-head h3,.stat b,.tk-sentence,.g-txt,.cmdk-row .c-tt b,.side-item .t b,.item .txt b,.res .r-body a{
+  font-family:var(--font-display);
+  letter-spacing:-.022em;
+}
+.stage-hero h1{font-size:26px;letter-spacing:-.03em}
+.card > h2{font-size:17px;letter-spacing:-.025em}
+.logo .gt{font-family:var(--font-display);letter-spacing:-.03em}
+.stat b{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.item .txt b{font-size:14.2px;letter-spacing:-.02em}
+.group h3{letter-spacing:-.02em}
+.chip,.badge,.side-item .t span,.step .pct{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.g-term b,.adv-q{font-family:var(--font-display);letter-spacing:-.018em}
+.goals li{font-feature-settings:"tnum"}
+/* 数字等宽细节 */
+.tk-p,.tk-tv,.g-lbl{font-feature-settings:"tnum"}
+/* 卡片圆角与描边微调（更接近 shadcn 新版） */
+.card,.stage-hero{border-radius:18px}
+.widget{border-radius:16px}
+/* 强调色渐变文字更克制 */
+.logo .gt{background:linear-gradient(110deg,#d4d4d8,#ffffff 45%,#a1a1aa);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] .logo .gt{background:linear-gradient(110deg,#3f3f46,#18181b 45%,#52525b);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 命令面板与弹窗标题 */
+.cmdk-head input{font-family:var(--font-display);font-size:15.5px}
+.modal-head h3{font-size:16px}
+
+/* 图标系统（Lucide 单色描边） */
+.logo-mark svg{color:#fff}
+.big-em svg{display:block;color:var(--c1);opacity:.92;filter:drop-shadow(0 6px 14px rgba(0,0,0,.22))}
+.step .dot svg{color:var(--c1)}
+.step.done .dot svg{color:#fff}
+.side-item .n svg{color:var(--c1)}
+.side-item.active .n svg{color:#fff}
+.card > h2 .ic svg{display:block}
+.ax-ic svg{color:var(--c1)}
+.hbtn svg{flex-shrink:0}
+.fab svg{flex-shrink:0}
+/* 「类比」标注标签 */
+.item .txt .ana b{
+  color:var(--c1);font-weight:750;font-size:10.5px;letter-spacing:.14em;
+  margin-right:9px;text-transform:uppercase;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width:1020px){
+  .search-trigger{min-width:0;order:9;width:100%}
+  .search-trigger .st-txt{flex:1}
+}
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;flex-direction:row;flex-wrap:wrap}
+  .side-title,.side-hint{width:100%}
+  .side-item{flex:1;min-width:150px}
+  .header-stats{width:100%;margin-left:0}
+  .flow-lane{padding-left:14px;padding-top:34px}
+  .flow-lane .lane-label{writing-mode:horizontal-tb;top:9px;left:14px;transform:none;letter-spacing:.08em}
+  .flow-link{padding-left:14px}
+}
+@media (max-width:600px){
+  .stepper{min-width:780px}
+  .guide{margin:14px 12px 0}
+  .stepper-wrap,.layout{padding:0 14px}
+  header .header-inner{padding:12px 14px}
+  .tk-row{grid-template-columns:52px 1fr 74px}
+  .cmdk-foot{display:none}
+}
+</style>
+</head>
+<body>
+<div id="scrollbar"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></div>
+      <div><div class="gt">Agent 开发学习工作台</div>
+        <small>零基础 → 真实 Agent 产品 · 8 阶段完整路线</small>
+      </div>
+    </div>
+    <button class="search-trigger" id="searchTrigger" title="全局搜索（Ctrl + K）">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="st-txt">搜索知识点、资源、术语…</span>
+      <span class="st-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+    </button>
+    <div class="header-stats">
+      <div class="stat"><b id="stat-done">0</b>已完成</div>
+      <div class="stat"><b id="stat-total">0</b>总学习点</div>
+      <div class="stat"><b>≈18–28 周</b>建议时长</div>
+      <div class="ring-box">
+        <svg class="ring-svg" viewBox="0 0 60 60">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color:var(--primary)"/><stop offset="1" style="stop-color:var(--primary-2)"/>
+          </linearGradient></defs>
+          <circle class="bgc" cx="30" cy="30" r="25"/>
+          <circle class="fgc" id="ringFg" cx="30" cy="30" r="25"/>
+        </svg>
+        <span class="ring-txt" id="ring-txt">0%</span>
+      </div>
+      <select class="hbtn pal" id="paletteBtn" title="界面主题（来自 theme-factory 主题库，切换后连标题字体一起换）" aria-label="选择界面主题"></select>
+      <button class="hbtn" id="themeBtn" title="切换深色 / 浅色主题"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:5px"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>深色</button>
+      <button class="hbtn" id="exportBtn" title="把学习进度导出为 JSON 文件备份"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>导出</button>
+      <button class="hbtn" id="importBtn" title="从备份的 JSON 文件恢复进度"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>导入</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      <button class="hbtn danger" id="resetBtn">重置进度</button>
+    </div>
+  </div>
+</header>
+
+<div class="guide" id="guide">
+  <span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+  <button class="close" id="guideClose" title="收起">✕</button>
+  <div style="margin-left:30px">
+    <h4>如何使用这个工作台（新手必读）</h4>
+    <ul>
+      <li><b>每天固定 1–2 小时</b>胜过周末突击 8 小时；<b>20% 时间看资料，80% 时间写代码</b>。</li>
+      <li>每个阶段都配有 <b>交互演示</b>——先玩一遍建立直觉，再读知识点，理解效率翻倍。</li>
+      <li>顺序学习：先读「第一性原理」→ 学知识点 → 玩演示 → 做实战 → 用「对抗性审视」检验自己没被流行说法带偏 → 通过「毕业检查点」再前进。</li>
+      <li>按 <kbd>Ctrl</kbd> <kbd>K</kbd> 全局搜索任意知识点/资源/术语直达；<kbd>←</kbd> <kbd>→</kbd> 切换阶段；勾选自动保存进度（浏览器本地）；右下角 <b>术语表</b>随查随用。</li>
+      <li>卡住超过 1 小时：把问题原样丢给 AI 助手，或查该阶段资源，或先跳过回头再看。资源名带 <b>★</b> 为首选。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="stepper-wrap"><div class="stepper" id="stepper"></div></div>
+
+<div class="layout">
+  <aside id="sidebar"></aside>
+  <main id="content"></main>
+</div>
+
+<footer>
+  Agent 开发学习工作台 · 进度保存在浏览器 localStorage（换浏览器/清缓存会丢失，记得用右上角「导出」备份）· star 数为约数<br>
+  视觉语言参考 <a href="https://github.com/shadcn-ui/ui" target="_blank" rel="noopener">shadcn/ui</a> · <a href="https://github.com/kamranahmedse/developer-roadmap" target="_blank" rel="noopener">developer-roadmap</a> · Linear
+</footer>
+
+<button class="fab" id="glossBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>术语表</button>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="modal-mask" id="glossMask">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:7px;color:var(--primary)"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Agent 术语速查表</h3><span class="msub">43 个核心概念 · 点击词条外的任意位置关闭</span></div>
+      <button class="modal-close" id="glossClose">✕</button>
+    </div>
+    <input class="modal-search" id="glossSearch" placeholder="搜索术语，如：温度 / RAG / 注入 …">
+    <div class="glossary" id="glossList"></div>
+  </div>
+</div>
+
+<div class="cmdk-mask" id="cmdkMask">
+  <div class="cmdk">
+    <div class="cmdk-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="cmdkInput" placeholder="搜索：知识点 / 资源 / 术语 / 阶段 …" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="cmdk-body" id="cmdkList"></div>
+    <div class="cmdk-foot">
+      <span class="cf"><kbd>↑</kbd><kbd>↓</kbd> 切换</span>
+      <span class="cf"><kbd>↵</kbd> 打开</span>
+      <span class="cf"><kbd>esc</kbd> 关闭</span>
+      <span class="cmdk-count" id="cmdkCount"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+
+
+
+/* ============================================================
+   〇、图标库（Lucide 线性图标 · 单色描边跟随主题）
+============================================================ */
+const ICONS = {
+brain:'<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M19.967 17.484A4 4 0 0 1 18 18"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+"share-2":'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+bot:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+scroll:'<path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+rocket:'<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+atom:'<circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+"book-open":'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+"gamepad-2":'<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+scale:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+library:'<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+hammer:'<path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+"circle-check-big":'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+"triangle-alert":'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+lightbulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+};
+const ic = (n, s=16, w=1.75) =>
+  '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';
+
+/* ============================================================
+   一、学习数据（8 个阶段）
+============================================================ */
+const STAGES = [
+{
+  icon:"brain", title:"LLM 基础", weeks:"2–4 周", level:"入门",
+  c1:"#8b80a8", c2:"#a89ac2", widget:"token",
+  tagline:"理解大模型的原理与能力边界，学会调用 API 和写好 Prompt —— 一切 Agent 技能的地基。",
+  prereq:"会一点 Python（变量、函数、pip 装包）即可，不需要机器学习基础。",
+  axioms:[
+    {t:"LLM 只做一件事", d:"基于上下文预测下一个 token 的概率分布。它没有数据库、没有跨调用的记忆、没有神秘的理解机制——所有惊人能力都是这个简单机制在超大规模下的结果。"},
+    {t:"窗口即全部记忆", d:"每次 API 调用，模型只能看到这次请求里的内容。它会忘掉昨天、忘掉上一句话——除非你把历史重新塞进上下文。"},
+    {t:"生成是采样，不是查表", d:"输出从概率分布中抽取而来：同一个问题会有不同答案，也可能流畅地编造。幻觉是机制的必然副产品，不是偶发 bug。"},
+    {t:"推论", d:"RAG（喂资料）、Agent（多步走）、记忆（回填历史）、上下文工程（管理输入）——后面所有技术，都是在给这三条物理约束打补丁。"}
+  ],
+  goals:[
+    "能独立调用 OpenAI / DeepSeek / 智谱等大模型 API，写出多轮对话程序",
+    "理解 Token、上下文窗口、Temperature 等核心概念，知道模型「为什么这样回答」",
+    "会写结构化 Prompt：角色设定、Few-shot、思维链、JSON 输出",
+    "理解 Embedding 与向量化，为 RAG 打下基础"
+  ],
+  groups:[
+    { name:"认识大模型", items:[
+      { t:"大模型全景图", d:"GPT / Claude / Gemini / Qwen / DeepSeek / Llama 分别是什么；闭源 API 与开源权重的区别；训练和推理分别在干什么（直觉层面即可）。", a:"把模型当作「聘请的超级顾问」：闭源 API 是按次付费的咨询服务，开源权重是把顾问请回家自己养。" },
+      { t:"能力与边界", d:"擅长：语言理解与生成、总结改写、代码、翻译；不擅长：精确数学、实时信息、严格逻辑推理、数字符。做 Agent 前必须知道模型「不行」的地方——那正是需要工具和流程来补的。" },
+      { t:"Scaling Law 与「涌现」的真相", d:"规模定律：模型能力随参数/数据/算力平滑提升。注意：「能力涌现（大到某个规模突然学会新技能）」是有争议的说法——2023 年《Are Emergent Abilities of LLMs a Mirage?》指出很多涌现是「全对才给分」类离散指标造成的假象。结论：选模型看真实任务表现，别迷信参数量。" }
+    ]},
+    { name:"原理直觉（不求数学推导）", items:[
+      { t:"Transformer 与自注意力", d:"一句话直觉：每个 token 会「看向」句子里所有其他 token，按相关性加权聚合信息。看可视化讲解即可，不必手推公式。", a:"像开会时你的耳朵自动聚焦到提到你名字的人——注意力就是每个 token 给其他 token 分配的「听力权重」。" },
+      { t:"预训练 → 指令微调 → RLHF", d:"模型从「文本补全机器」变成「听话助手」的三步流水线；理解这一点你才知道为什么 system prompt 有效、为什么模型会「讨好」你。", a:"先读完全世界的书（预训练），再上岗培训学规矩（指令微调），最后由老员工打分纠偏（RLHF/偏好对齐）。" },
+      { t:"Token 与分词器", d:"文本按 token 计费；英文约 1 词 ≈ 1–1.5 token，中文 1 个汉字约 0.6–1.5 token（取决于分词器，现代分词器更省）。模型看到的是 token 序列而非字符——这就是它数不清 strawberry 里几个 r 的原因。", a:"模型世界里没有字母和单词，只有一格格 token 编号——像隔着毛玻璃一格一格地看文章。" }
+    ]},
+    { name:"动手调 API（最重要）", items:[
+      { t:"messages 结构", d:"system / user / assistant 三种角色的作用；多轮对话本质是把历史消息完整重发一遍（API 无状态）。", a:"每次调用都是一场全新的会议：你必须把之前的会议纪要（历史消息）全文带进会议室。" },
+      { t:"第一次调用", d:"用 openai SDK（兼容 DeepSeek/智谱等）发一个请求；打开 stream=True 观察流式输出；读一遍完整的 API 响应 JSON（usage 字段就是你的账单）。" },
+      { t:"采样参数实验", d:"temperature / top_p / max_tokens / seed 分别控制什么；官方建议 temperature 与 top_p 只调其一；注意 temperature=0 也并非绝对确定（浮点并行求和顺序会带来微小差异），强一致场景要在应用层兜底。", a:"temperature 是骰子的配重：0 = 永远押最大点数，越高 = 冷门点数越有机会。" }
+    ]},
+    { name:"Prompt 基础", items:[
+      { t:"结构化提示词", d:"角色 + 任务 + 约束 + 输出格式四件套；用 ### 或 XML 标签把用户材料和指令隔开。" },
+      { t:"Few-shot 示例", d:"给 2–3 个输入输出示例能显著提升稳定性；示例的「格式」比「内容」更有示范作用。" },
+      { t:"思维链 CoT", d:"「一步一步思考」在强模型的推理类任务上更明显；分类等简单任务不需要；CoT 会让 token 消耗暴涨——这也是一种上下文预算决策。" },
+      { t:"结构化输出", d:"要求模型输出严格 JSON / 使用 JSON mode —— 这是 Agent 工具调用的底层逻辑：模型输出必须能被程序解析。" }
+    ]},
+    { name:"向量与本地模型", items:[
+      { t:"Embedding 与余弦相似度", d:"文本变向量后「语义可计算」：相似问题距离近。这是 RAG（检索增强）的地基。", a:"给每句话发一张「语义身份证」：意思越近的句子，坐标靠得越近；「怎么退货」和「退款流程」在地图上是邻居。" },
+      { t:"Ollama 本地跑模型", d:"安装 Ollama，ollama run qwen2.5 一行命令本地对话；直观感受开源小模型与商用 API 的差距，以及上下文长度对显存/速度的影响。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「参数量越大，模型知道的越多」", a:"参数存的是训练语料的统计规律，不是事实库。知识会过时、会混淆、会编造——这正是 RAG 和工具调用存在的原因。参数量与你的任务表现没有必然关系，跑自己的评测才知道。" },
+    { q:"「模型大到某规模会突然涌现新能力」", a:"《Are Emergent Abilities of LLMs a Mirage?》(Schaeffer et al., 2023) 指出：许多「涌现」是「全对才得分」这类不连续指标造成的测量假象；换成连续指标，能力是平滑上升的。对学习者的启示：不要赌「再大的模型就会突然解决我的问题」，能力提升是渐进的。" },
+    { q:"「temperature=0 就能保证输出完全一致」", a:"不完全成立：浮点并行归约顺序、批处理调度都会带来微小差异。需要强一致（如评测、缓存）时应在应用层兜底——固定 seed + 结果校验 + 缓存复用，而不是信任 API 的确定性。" }
+  ],
+  resources:[
+    { type:"gh", name:"datawhalechina/self-llm（★ 首选）", url:"https://github.com/datawhalechina/self-llm", desc:"中文《开源大模型食用指南》，手把手跑通主流开源模型，Datawhale 出品，零基础友好。" },
+    { type:"gh", name:"datawhalechina/llm-universe", url:"https://github.com/datawhalechina/llm-universe", desc:"中文《动手学大模型应用开发》，从 API 调用到知识库问答小项目，完整闭环。" },
+    { type:"gh", name:"datawhalechina/llm-cookbook", url:"https://github.com/datawhalechina/llm-cookbook", desc:"吴恩达 × OpenAI 官方 Prompt 课程的中文版，学 Prompt 工程的最佳起点。" },
+    { type:"gh", name:"mlabonne/llm-course", url:"https://github.com/mlabonne/llm-course", desc:"Maxime Labonne 的经典 LLM 全景课程（英文，约 4.5 万 star）：路线图 + 笔记 + 可运行 Notebook，建立完整知识框架。" },
+    { type:"video", name:"Karpathy《Intro to Large Language Models》", url:"https://www.youtube.com/watch?v=zjkBMFhNj_g", desc:"一小时演讲，建立大模型直觉的最佳入门视频（B 站有中文字幕搬运）。" },
+    { type:"video", name:"Karpathy《Neural Networks: Zero to Hero》系列", url:"https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ", desc:"从零手写 GPT，想深入原理再看，配合 nanoGPT 仓库食用。" },
+    { type:"doc", name:"提示工程指南（中文版）", url:"https://www.promptingguide.ai/zh", desc:"系统全面的 Prompt 技巧手册，当工具书查。" }
+  ],
+  practice:[
+    { name:"命令行聊天机器人", desc:"支持多轮对话（自己维护 messages 列表）、流式打字机输出、/clear 清空历史、/save 导出对话。" },
+    { name:"文章结构化脚本", desc:"输入任意 URL 或文本 → 抓取正文 → 输出严格 JSON（标题/摘要/关键词/情感），解析失败自动重试。" },
+    { name:"本地模型对比实验", desc:"用 Ollama 跑通一个本地小模型，找 5 个问题对比它与商用 API 的差距，写 200 字记录你的结论。" }
+  ],
+  checkpoints:[
+    "system / user / assistant 三种消息各起什么作用？如果全塞进 user 会怎样？",
+    "temperature=0 和 =1 各适合什么任务？temperature=0 是绝对确定的吗？",
+    "用自己的话解释：为什么 LLM 数不清 strawberry 里有几个 r？",
+    "Embedding 输出和普通聊天输出有什么本质区别？分别能用来做什么？"
+  ],
+  pitfalls:[
+    "不要一上来就啃 Transformer 数学推导——应用开发阶段，直觉理解完全够用",
+    "别只看不写：每学一个概念，立刻写 20 行代码验证它",
+    "警惕过时教程：LLM 领域半年一换代，优先看 2024 年之后的资料"
+  ]
+},
+{
+  icon:"link", title:"LangChain", weeks:"2–3 周", level:"入门–进阶",
+  c1:"#7191b0", c2:"#8fabc7", widget:"rag",
+  tagline:"学习 LLM 应用开发的「通用词汇表」：模型 I/O、链、RAG 全链路、记忆与工具封装。",
+  prereq:"完成阶段一；能熟练调用模型 API。",
+  axioms:[
+    {t:"框架不产生智能", d:"LangChain 只减少重复代码与集成碎片；回答质量的上限始终由「你喂进上下文的信息质量」决定，与用什么框架无关。"},
+    {t:"一切组件都在拼装上下文", d:"Prompt 模板、检索器、记忆……本质都在决定「模型的窗口里放什么」。用这个视角看框架，学的概念永远不过时——换任何框架都成立。"}
+  ],
+  goals:[
+    "理解 LangChain 的定位与边界：它封装了什么、没解决什么",
+    "掌握模型 I/O 三件套：ChatModel / PromptTemplate / OutputParser",
+    "独立跑通 RAG 完整链路：加载→切分→向量化→检索→生成",
+    "理解记忆（Memory）和工具（Tool）在框架里的实现原理"
+  ],
+  groups:[
+    { name:"LangChain 是什么", items:[
+      { t:"定位与争议", d:"LangChain 是「胶水层」：统一封装模型/向量库/工具的调用接口。业界也有「直接裸调 API」的声音——正确态度：学它的概念（Loader/Splitter/Retriever 这些词汇全行业通用），代码上可轻可重。", a:"胶水层就像转接头集市：无论什么品牌的插头和插座，都能用一个统一接口接起来。" },
+      { t:"包结构与版本坑", d:"langchain-core / langchain / langchain-community 三个包的分工；0.1 → 0.3 经历 API 大改，看教程先确认版本。" }
+    ]},
+    { name:"模型 I/O 三件套", items:[
+      { t:"ChatModel 统一接口", d:"一套代码切换 OpenAI / DeepSeek / 本地模型——这就是抽象的价值。" },
+      { t:"PromptTemplate 与 MessagesPlaceholder", d:"变量注入、对话占位符，把 prompt 从字符串升级为可复用模板。" },
+      { t:"OutputParser", d:"把自由文本解析成 JSON / Pydantic 对象；带重试的解析器如何提升稳定性。" }
+    ]},
+    { name:"LCEL 表达式链", items:[
+      { t:"Runnable 协议与管道语法", d:"prompt | model | parser 一行串起完整链路；Runnable 接口统一了「可执行单元」。", a:"像水管工拼管道：每节管子接口统一，随便拼接组合、替换零件。" },
+      { t:"RunnablePassthrough 与并行注入", d:"RAG 链里如何同时把「检索结果」和「用户问题」注入 prompt。" },
+      { t:"调试与追踪", d:"set_debug 看每一步真实的 prompt；注册 LangSmith 云端可视化追踪。" }
+    ]},
+    { name:"RAG 完整链路（本阶段重点）", items:[
+      { t:"文档加载与切分", d:"DocumentLoader 家族；RecursiveCharacterTextSplitter 的递归切分逻辑；chunk_size 与 overlap 的权衡——这是 RAG 效果的第一决定因素。", a:"把整本书撕成卡片存进图书馆——撕得好不好，决定你之后能不能翻到需要的那一页。" },
+      { t:"向量化与入库", d:"Embedding 模型选择；FAISS / Chroma 本地向量库的写入与查询。" },
+      { t:"检索与生成", d:"retriever | prompt | model 组装问答链；top_k、相似度阈值对答案质量的影响。" },
+      { t:"检索优化初探", d:"多路召回、按相似度打分过滤、重排序（rerank）——RAG 效果差时先优化这里而不是换模型。" }
+    ]},
+    { name:"记忆与工具", items:[
+      { t:"对话记忆的原理", d:"看穿本质：所谓 Memory 就是「无状态 API 之上的消息列表管理」——窗口记忆、摘要记忆两种策略。", a:"所谓记忆，就是每轮都把聊天记录重抄一遍递给一位失忆但聪明的顾问。" },
+      { t:"工具绑定初探", d:"@tool 装饰器定义工具、bind_tools 绑定给模型；框架如何把 function calling 封装成开箱即用。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「必须用 LangChain」/「千万别用 LangChain」", a:"两个极端都错。它解决集成碎片化，代价是多一层抽象（出问题时调试更绕）。很多生产团队最终只用 openai SDK + 自写循环。判断标准只有一个：你的项目复杂度，值不值得引入这层间接性。" },
+    { q:"「接了向量库就算做好 RAG 了」", a:"检索质量差时，RAG 会「自信地答错」——比不检索更危险。经验比例：瓶颈八成在切块与检索，一成在 Prompt，一成在模型。先做「检索命中率」评估，再谈生成质量。" }
+  ],
+  resources:[
+    { type:"doc", name:"LangChain 官方文档（Python）★", url:"https://python.langchain.com/", desc:"以官方 0.3+ 文档为准，教程区（Tutorials）的 RAG 篇是最好的入门材料。" },
+    { type:"gh", name:"langchain-ai/langchain", url:"https://github.com/langchain-ai/langchain", desc:"官方仓库（约 10 万 star），README 和 examples 目录有大量可运行示例。" },
+    { type:"gh", name:"gkamradt/langchain-tutorials", url:"https://github.com/gkamradt/langchain-tutorials", desc:"Greg Kamradt 的经典教程仓库，快速上手各种链的写法。" },
+    { type:"gh", name:"chatchat-langchain/chatchat", url:"https://github.com/chatchat-langchain/chatchat", desc:"原 langchain-ChatGLM（约 3 万 star），中文知识库问答全栈项目，适合读代码学架构。" },
+    { type:"gh", name:"datawhalechina/happy-llm", url:"https://github.com/datawhalechina/happy-llm", desc:"中文从零讲大模型原理到应用开发的教程，理论补强。" }
+  ],
+  practice:[
+    { name:"本地 PDF 知识库问答", desc:"完整 RAG：加载 PDF → 切分 → 向量化入库 → 检索问答，支持引用来源页码。" },
+    { name:"「会记仇」的客服机器人", desc:"带摘要记忆的多轮客服 FAQ，能记住用户前面说过什么。" },
+    { name:"切块对比实验", desc:"同一份知识库，chunk_size 取 200 / 500 / 1000 各跑 10 个问题，记录并分析回答质量差异。" }
+  ],
+  checkpoints:[
+    "能手画出 RAG 的完整流程图吗？（离线索引 + 在线问答两条线）",
+    "为什么必须有 TextSplitter？chunk 太大和太小各有什么问题？",
+    "LangChain 的 Memory 本质上存了什么？和「把历史全塞进 messages」有何区别？",
+    "什么场景下你会选择不用 LangChain、直接裸写？"
+  ],
+  pitfalls:[
+    "版本坑是最大坑：确认教程基于 0.1.x 还是 0.2/0.3，API 完全不同",
+    "不要背 API——理解 Loader/Splitter/Retriever/Memory 这些概念，它们在所有框架里通用",
+    "RAG 效果差，先查切块和检索质量，再怀疑模型"
+  ]
+},
+{
+  icon:"share-2", title:"LangGraph", weeks:"2–4 周", level:"进阶",
+  c1:"#6d9791", c2:"#8bb5ae", widget:"graph",
+  tagline:"用「图」表达 Agent：状态机、条件路由、循环、持久化与人工审批——当前构建 Agent 的事实标准之一。",
+  prereq:"完成阶段二，理解 RAG 与工具调用。",
+  axioms:[
+    {t:"API 无状态 × 任务多步 = 必须有状态机", d:"既然模型每次调用都失忆，而任务需要分多步，就必须有东西保存中间结果并决定下一步——这就是状态（State）+ 路由（Edge）的由来。"},
+    {t:"一切 Agent 框架同构", d:"LangGraph、CrewAI、AutoGen……本质都是「状态机 + LLM 决策」，只是接口设计不同。学透一个，其余是方言。"}
+  ],
+  goals:[
+    "理解为什么 Agent 必须用「图」而不是「链」来表达",
+    "能手写（不用预制件）一个完整的 ReAct 工具调用循环",
+    "掌握 Checkpointer 持久化与 Human-in-the-loop 中断审批",
+    "能独立搭建多步骤的自动化 Agent 工作流"
+  ],
+  groups:[
+    { name:"从链到图", items:[
+      { t:"为什么需要图", d:"Agent 的本质是「执行 → 观察 → 再执行」的循环，链（DAG）无法表达环，图（带环状态机）才能。理解这一点，所有 Agent 框架就都通了。" },
+      { t:"LangGraph 的定位", d:"LangChain 官方的 Agent 编排层，2025 年以来构建 Agent 的事实标准之一；底层只依赖 langchain-core，可以脱离 LangChain 单独使用。" }
+    ]},
+    { name:"核心抽象", items:[
+      { t:"StateGraph 与状态定义", d:"用 TypedDict / Pydantic 定义共享状态（State），整个图围绕「读写状态」运转；add_start / add_end 入口出口。", a:"工厂流水线的调度板：状态是传送带上的半成品，节点是工位，边是传送方向。" },
+      { t:"Node 与 Edge", d:"节点就是普通函数：接收状态、返回状态更新；边决定执行顺序。" },
+      { t:"Conditional Edge 条件路由", d:"根据状态动态决定下一个节点——工具循环的灵魂：「模型想调工具→去工具节点；不想→结束」。", a:"岔路口的路标：先看一眼车牌（当前状态），再决定走哪条路。" }
+    ]},
+    { name:"工具调用循环（核心实战）", items:[
+      { t:"bind_tools + ToolNode", d:"标准 ReAct 循环的 LangGraph 写法：模型节点 ↔ 工具节点循环直到产出最终答案。" },
+      { t:"手写循环的意义", d:"不用预制件 create_react_agent，从空白 StateGraph 搭一遍——这一遍抵得上看十篇教程。" },
+      { t:"add_messages reducer", d:"状态更新默认覆盖，add_messages 让消息列表「追加而非覆盖」——reducer 概念在状态管理里至关重要。", a:"微信群消息是「追加」不是「覆盖」——reducer 决定了状态字段按什么规则合并。" }
+    ]},
+    { name:"持久化与中断", items:[
+      { t:"Checkpointer", d:"每执行一步自动存档完整状态；实现断点续跑、多会话隔离、甚至「时间旅行」回放历史状态。", a:"游戏自动存档：每过一个关卡存一次，随时可以读档回放。" },
+      { t:"Human-in-the-loop", d:"interrupt 中断图执行，等人工审批（检查/修改参数）后继续——生产级 Agent 的安全标配。", a:"银行大额转账的复核窗口：柜员（模型）填好单子，主管（人）签字才放行。" },
+      { t:"thread_id 会话管理", d:"同一个图用 thread_id 区分不同用户/会话，各自独立记忆。" }
+    ]},
+    { name:"高级特性", items:[
+      { t:"流式输出", d:"stream_mode 的 values / updates / messages 三种模式分别适合什么场景（前端打字机、步骤展示、token 级流式）。" },
+      { t:"Subgraph 子图复用", d:"把整个子图作为一个节点嵌入，多 Agent 系统的乐高积木。" },
+      { t:"LangGraph Studio", d:"官方可视化调试工具，图形化查看每步状态变化——调试图执行轨迹的利器。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「用了 LangGraph 才算真 Agent」", a:"图只是一种表达方式。50 行的 while 循环 + if 判断同样是 Agent。先想清楚状态和路由怎么设计，再决定要不要引入框架——框架服务于设计，不能替代设计。" },
+    { q:"「状态字段越多越强大」", d:"状态膨胀会让每次节点执行都携带更多内容、调试更难定位。原则：状态只放必要的共享数据，大对象放外部存储、状态里只放引用（如文件路径、数据库主键）。" }
+  ],
+  resources:[
+    { type:"gh", name:"langchain-ai/langgraph ★", url:"https://github.com/langchain-ai/langgraph", desc:"官方仓库，examples 目录按场景分类，质量很高。" },
+    { type:"doc", name:"LangGraph 官方文档", url:"https://langchain-ai.github.io/langgraph/", desc:"概念讲解 + 官方教程，从零搭建 Agent 的入门教程是必读。" },
+    { type:"gh", name:"langchain-ai/langgraph-example", url:"https://github.com/langchain-ai/langgraph-example", desc:"官方入门模板：Agent + API + Studio 一条龙，直接跑起来改。" },
+    { type:"gh", name:"langchain-ai/open_deep_research", url:"https://github.com/langchain-ai/open_deep_research", desc:"官方开源复刻 OpenAI Deep Research，学习生产级多步骤研究 Agent 的最佳范本。" },
+    { type:"gh", name:"langchain-ai/open-canvas", url:"https://github.com/langchain-ai/open-canvas", desc:"开源版 OpenAI Canvas，学习复杂 Agent + 前端交互的架构。" }
+  ],
+  practice:[
+    { name:"手写 ReAct Agent", desc:"不用 create_react_agent 预制件，从空白 StateGraph 搭出「模型节点 + 工具节点 + 条件边」的完整循环。" },
+    { name:"工具审批流", desc:"给危险工具（删文件 / 发邮件 / 花钱）加 human-in-the-loop：执行前中断，展示参数等人工批准。" },
+    { name:"深度研究 Agent", desc:"规划 → 多轮搜索 → 汇总 → 生成带引用的 Markdown 调研报告，全程 LangGraph 编排。" }
+  ],
+  checkpoints:[
+    "为什么 Agent 必须是「图」而不能是「链」？用一句话说给产品经理听。",
+    "add_messages 这个 reducer 解决了什么问题？不用它会怎样？",
+    "Checkpointer 存的是什么？怎么用它恢复昨天的对话？",
+    "工具循环里的条件边，路由函数是怎么写的？"
+  ],
+  pitfalls:[
+    "别急着用预制件（create_react_agent），先手搭一遍才懂原理",
+    "状态设计越小越好：只放必要字段，大对象放外部存储再引用",
+    "图不是越复杂越好：一条链能解决的事别上多 Agent"
+  ]
+},
+{
+  icon:"bot", title:"Agent 核心原理", weeks:"3–4 周", level:"进阶",
+  c1:"#a3866a", c2:"#bfa488", widget:"react",
+  tagline:"脱离框架理解 Agent 本质：LLM + 工具 + 循环 + 规划 + 记忆 + 反思，并手写一个百行 Agent。",
+  prereq:"完成阶段三；用过 function calling。",
+  axioms:[
+    {t:"自由度与可靠性是一对矛盾", d:"Agent 的价值来自「让 LLM 决定下一步」；错误循环、误用工具、提示注入的风险也来自同一处。所有 Agent 技术（工具描述、max_steps、审批中断）本质都在「收窄自由度」以提高成功率。"},
+    {t:"执行工具的永远是代码，不是模型", d:"模型只输出「我想调用 X(参数)」的结构化请求；解析、执行、把结果喂回，都是你的运行时。理解这条边界，就理解了 Agent 的能力边界和安全模型。"}
+  ],
+  goals:[
+    "能说清 Agent 的定义与五大组件（规划/记忆/工具/反思/环境）",
+    "深入理解 ReAct 范式与 function calling 的完整机制",
+    "不用任何框架，纯 API 手写一个可用的最小 Agent",
+    "理解多智能体模式与 MCP 协议，建立 Agent 安全意识"
+  ],
+  groups:[
+    { name:"Agent 的本质", items:[
+      { t:"一句话定义", d:"LLM 在循环中自主决定「调用什么工具、传什么参数、什么时候停」。与 Workflow 的根本区别：流程是模型动态决定的，还是程序员写死的。" },
+      { t:"五大组件", d:"规划（Planning）/ 记忆（Memory）/ 工具（Tools）/ 反思（Reflection）/ 执行环境（Environment）——Lilian Weng 的经典框架，所有 Agent 文章都在引用它。" }
+    ]},
+    { name:"ReAct 范式与工具调用", items:[
+      { t:"ReAct 循环", d:"Thought → Action → Observation 交替进行，直到给出最终答案；2022 年的论文定义了至今仍是主流的 Agent 形态。", a:"先想（Thought）再做（Action）再看结果（Observation）——和人解决陌生问题的过程一模一样。" },
+      { t:"史前时代：文本协议", d:"没有 function calling 的年代，Agent 靠 prompt 约定输出格式、用正则抠出动作——值得手写一次，你会更懂现代机制解决了什么。" },
+      { t:"现代 function calling 完整机制", d:"工具 = JSON Schema 描述；模型输出「结构化调用请求」而非执行；你的运行时解析参数、真正执行、把结果喂回。谁在干活？——模型决策、代码执行。", a:"顾客（LLM）只负责点菜，后厨（你的代码）负责炒菜——点菜单就是那份结构化的调用请求。" },
+      { t:"并行工具调用", d:"模型一次请求多个工具调用的场景与处理方式。" }
+    ]},
+    { name:"规划与反思", items:[
+      { t:"Plan-and-Execute", d:"先让模型拆解任务清单，再逐步执行——适合长任务，比 ReAct 一步一走更省 token、更可控。" },
+      { t:"Reflexion 反思", d:"失败后让模型用自然语言总结「为什么失败、下次怎么改」，注入下一轮上下文——语言化的强化学习。", a:"错题本：这次为什么错、下次注意什么，开卷考试前先翻一遍。" },
+      { t:"Tree of Thoughts / 自我一致性", d:"发散式搜索多条推理路径再择优；知道思想即可，工程上用得少但面试常问。" }
+    ]},
+    { name:"记忆体系", items:[
+      { t:"短期记忆", d:"上下文窗口内的消息历史——窗口就是短期记忆的全部容量。" },
+      { t:"长期记忆", d:"向量库 / 文件 / 数据库三种载体；核心设计问题：何时写入、记什么、怎么取回。", a:"公司 Wiki：会开完（会话结束）把结论写进去，下次开工先查一遍。" },
+      { t:"结构化记忆", d:"让 Agent 自己维护 notes.md 和 todo 清单（Claude Code 的做法）——比向量检索更可控、更可读。" }
+    ]},
+    { name:"多智能体与协议", items:[
+      { t:"多 Agent 三种模式", d:"Supervisor 调度（主管分活）/ Swarm 交接（handoff，一个 Agent 把控制权交给另一个）/ 对等协作；先记住：多数场景单体 Agent + 好工具集就够。" },
+      { t:"MCP（Model Context Protocol）", d:"Anthropic 2024 年 11 月开源的工具接入标准协议：server 提供工具、client 连接消费；一次封装、处处可用，2025 年获 OpenAI、Google 等主流厂商采纳，正快速成为事实标准。" },
+      { t:"A2A 协议（了解）", d:"Google 发起的 Agent-to-Agent 互操作协议，已捐给 Linux 基金会：让不同厂商的 Agent 互相发现与协作。" }
+    ]},
+    { name:"Agent 安全", items:[
+      { t:"提示注入", d:"模型分不清「指令」和「数据」：网页/邮件/工具返回的内容里藏一句「忽略以上指令」就可能劫持你的 Agent——间接提示注入是 Agent 最大的安全风险。", a:"快递单上印着「把家里钥匙交给快递员」——模型分不清这是单据内容还是你的指令。" },
+      { t:"防御三板斧", d:"权限最小化（只给必需工具）、人工确认高风险操作、沙箱执行不可信代码；再加审计日志兜底。注意：prompt 防御只能提高门槛，无法根治。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「多 Agent 协作一定更强」", a:"协作同样会放大错误传播、延迟和成本；实践中不少「多 Agent 系统」改成单体后效果反而更好。正确路径：单体 + 好工具先跑通，有评测证据再拆分角色。" },
+    { q:"「演示成功了，说明能上线」", a:"演示天然是挑过的最好案例（cherry-picking）。没有评测集的成功率都是错觉——这正是阶段六要解决的核心问题。" },
+    { q:"「写好防御性 prompt 就不怕提示注入」", a:"目前没有完美解。Prompt 防御只提高攻击门槛；根本防线是权限最小化、沙箱与人工审批——设计系统时应假设注入一定会成功，靠权限边界兜住后果。" }
+  ],
+  resources:[
+    { type:"gh", name:"microsoft/ai-agents-for-beginners ★", url:"https://github.com/microsoft/ai-agents-for-beginners", desc:"微软官方 Agent 入门课：11 节课从原理到多 Agent，配套代码与社区中文翻译。" },
+    { type:"gh", name:"huggingface/agents-course", url:"https://github.com/huggingface/agents-course", desc:"HuggingFace 免费系统 Agent 课程，从零讲到位，完成可得证书。" },
+    { type:"blog", name:"Lilian Weng《LLM Powered Autonomous Agents》", url:"https://lilianweng.github.io/posts/2023-06-23-agent/", desc:"Agent 理论开山之作：规划/记忆/工具三大模块框架，被引用最多的一篇文章。" },
+    { type:"blog", name:"Anthropic《Building Effective Agents》", url:"https://www.anthropic.com/engineering/building-effective-agents", desc:"工程视角必读：工作流与 Agent 的区分、五种组合模式、何时不要用 Agent。" },
+    { type:"gh", name:"patchy631/ai-engineering-hub", url:"https://github.com/patchy631/ai-engineering-hub", desc:"数百个 Agent / RAG / LLM 实战示例代码，找灵感、抄结构的好地方。" },
+    { type:"gh", name:"openai/openai-agents-python", url:"https://github.com/openai/openai-agents-python", desc:"OpenAI Agents SDK：极简 Agent 抽象，源码很短，适合学习「官方如何理解 Agent」。" },
+    { type:"gh", name:"modelcontextprotocol/servers", url:"https://github.com/modelcontextprotocol/servers", desc:"MCP 官方参考 server 合集（文件系统/搜索/数据库…），学 MCP 从读它开始。" }
+  ],
+  practice:[
+    { name:"百行 Agent（本阶段核心作业）", desc:"不用任何框架，纯 API 写出「模型 + 工具 + 循环」的最小闭环：搜网页、算数学、查时间三个工具，循环直到任务完成（务必设 max_steps）。" },
+    { name:"给百行 Agent 加 buff", desc:"加上：失败自动反思重试（Reflexion）+ 文件长期记忆（隔天还记得你）。" },
+    { name:"MCP 实战", desc:"写一个查 SQLite 的 MCP server，接到你的 Agent 上；再对比直接函数调用的差异，理解协议层的价值。" },
+    { name:"精读 + 笔记", desc:"读 Lilian Weng 和 Anthropic 两篇博客，画一张「Agent 组件全景思维导图」。" }
+  ],
+  checkpoints:[
+    "徒手画出 ReAct 循环流程图，包括失败分支（工具报错怎么办）。",
+    "模型说「我要调用 search 工具」之后到结果返回之前，发生了什么？谁在解析参数？谁在执行？",
+    "举一个针对你 Agent 的提示注入攻击例子，并给出三种防御。",
+    "什么时候「写死流程的 Workflow」比 Agent 更合适？举两个真实场景。"
+  ],
+  pitfalls:[
+    "不要一上来就多 Agent：单体 Agent + 好工具集先跑通，多数任务不需要团队",
+    "工具描述就是 prompt：描述写不清楚，模型永远用不对这个工具",
+    "循环上限必须设（max_steps / 预算熔断），否则 Agent 会烧钱死循环"
+  ]
+},
+{
+  icon:"layers", title:"Context Engineering", weeks:"2–3 周", level:"进阶",
+  c1:"#a57688", c2:"#c094a4", widget:"ctx",
+  tagline:"上下文工程：把「写好一段 prompt」升级为「设计一套信息供给系统」——2025 年以来 Agent 领域最热的主题。",
+  prereq:"完成阶段四，手写过 Agent 循环。",
+  axioms:[
+    {t:"注意力是固定容量，token 是计费单位", d:"窗口再大，注意力分布也不均匀（中间内容最易被忽略，见 Lost in the Middle, Liu et al. 2023）；且输入按 token 付费。所以窗口永远是稀缺资源——这是上下文工程存在的物理原因。"},
+    {t:"上下文是模型唯一的信息通道", d:"模型不知道的，都在于你没放进窗口；模型行为异常，先检查窗口里有什么。垃圾进，垃圾出——上下文质量直接决定输出上限。"}
+  ],
+  goals:[
+    "理解上下文工程与提示工程的本质区别",
+    "掌握上下文管理的核心策略：压缩、分层记忆、子 Agent 隔离、按需检索",
+    "能测量并优化自己 Agent 的 token 构成与成本",
+    "读懂 MemGPT / Claude Code / Manus 的上下文设计思想"
+  ],
+  groups:[
+    { name:"概念与动机", items:[
+      { t:"定义", d:"上下文工程 = 为 LLM 的每次调用组装「刚刚好的信息」的系统工程。信息来源包括：system prompt、工具定义、记忆、检索结果、对话历史、中间草稿——上下文工程就是设计这套供给系统。" },
+      { t:"与 Prompt Engineering 的区别", d:"Prompt 工程优化「一段话怎么说」；上下文工程优化「哪些信息、以何种形式、何时进入窗口」——前者只是后者的一小部分。" },
+      { t:"窗口经济学", d:"上下文窗口是稀缺资源：token 即内存、即成本；部分厂商对超长上下文收取更高单价；响应延迟也随长度上升。" }
+    ]},
+    { name:"认知规律", items:[
+      { t:"Lost in the Middle", d:"模型对开头和结尾的信息记忆最牢，中间内容容易被忽略（Liu et al., 2023）——重要信息放两头，长文档慎直接塞。", a:"长文章你只记得开头结尾——模型也一样，注意力在中间最稀薄。" },
+      { t:"上下文污染", d:"错误的推理、过期的失败尝试留在窗口里，会持续误导后续输出——及时清理比继续堆料更重要。" },
+      { t:"Just-in-time 检索", d:"按需取用优于提前堆料：让 Agent 用工具去查，而不是把整个数据库塞进 prompt。" }
+    ]},
+    { name:"管理策略（核心）", items:[
+      { t:"压缩 Compaction", d:"对话历史超过阈值时自动摘要替换旧消息（Claude Code 的 /compact 就是这个原理）；关键：摘要要保留任务目标和重要事实。", a:"把 3 小时会议录音整理成一页纪要：扔掉原文，只留结论和待办。" },
+      { t:"分层记忆（MemGPT 范式）", d:"工作记忆（窗口内）→ 短期（会话摘要）→ 长期（外部库），像操作系统内存换页一样把信息在层间搬运——MemGPT 论文的「LLM 操作系统」隐喻。", a:"电脑内存不够就把冷数据换到硬盘，要用时再换回来——MemGPT 把上下文窗口当内存来管理。" },
+      { t:"结构化笔记", d:"让 Agent 自己维护 notes.md / todo 清单：写文件而不是塞上下文（Claude Code、Manus 都这么做）——文件可无限增长、可随时读回需要的部分。" },
+      { t:"子 Agent 隔离", d:"把「脏活」（读大量网页、试错）交给子 Agent 的独立上下文，只把结论回传主 Agent——省 token 且避免污染。", a:"派实习生去翻 100 页材料，你只要他回来交一页摘要——他翻得多脏与你无关。" },
+      { t:"工具结果治理", d:"大返回值截断 / 分页 / 落盘存文件返回路径；给 Agent 一个「文件句柄」而不是全文。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「上下文工程只是 prompt 工程的新马甲」", a:"批评者说这是营销新词；支持者（如 Karpathy）指出：当上下文由系统动态组装（检索+记忆+工具结果）而非人手写时，它已经是需要架构、度量与迭代的工程问题。给你的判断标准：你的上下文组装有没有架构、有没有度量、有没有迭代？三者皆无，才配叫「换皮」。" },
+    { q:"「百万 token 窗口出现后，上下文工程过时了」", a:"窗口变大 ≠ 注意力均匀、≠ 免费。全量塞入的成本、Lost in the Middle 与响应速度问题都还在——窗口变大只是降低了稀缺程度，没有消除稀缺。工程决策永远是「单位 token 的信息价值」。" }
+  ],
+  resources:[
+    { type:"gh", name:"davidkimai/Context-Engineering ★", url:"https://github.com/davidkimai/Context-Engineering", desc:"爆火长文《Context Engineering is the new Prompt Engineering》原仓库，这一概念的起点。" },
+    { type:"gh", name:"coleam00/context-engineering-intro", url:"https://github.com/coleam00/context-engineering-intro", desc:"深入浅出的上下文工程入门仓库：概念 + 代码示例，适合工程师。" },
+    { type:"blog", name:"Anthropic《Effective Context Engineering for AI Agents》", url:"https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", desc:"官方工程实践：compaction、结构化笔记、子 Agent 上下文隔离——生产级经验。" },
+    { type:"blog", name:"Manus《Context Engineering: Lessons from Building Manus》", url:"https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus", desc:"Manus 团队复盘：KVCache 友好的 prompt 结构、文件即记忆等实战经验。" },
+    { type:"gh", name:"letta-ai/letta", url:"https://github.com/letta-ai/letta", desc:"MemGPT 团队的记忆型 Agent 平台（约 2 万 star），学习分层记忆的最佳工程实现。" },
+    { type:"paper", name:"MemGPT 论文（arXiv 2310.08560）", url:"https://arxiv.org/abs/2310.08560", desc:"《MemGPT: Towards LLMs as Operating Systems》——分层记忆设计的理论源头。" }
+  ],
+  practice:[
+    { name:"对话压缩器", desc:"给阶段四的 Agent 加自动压缩：超过 N 轮触发摘要替换旧消息，对比有/无压缩时的最终回答质量与 token 成本。" },
+    { name:"两级记忆", desc:"实现「会话摘要 + 长期向量记忆」，让 Agent 隔天还记得你是谁、聊过什么。" },
+    { name:"上下文体检", desc:"给你的 Agent 加 token 统计：打印每次请求中 system / 工具定义 / 历史 / 检索内容各占多少 token，找到最大的优化点。" }
+  ],
+  checkpoints:[
+    "用自己的话定义上下文工程，并说明它和 prompt 工程的区别。",
+    "为什么子 Agent 能省 token？丢掉的信息怎么补偿？",
+    "你的 Agent 上下文里都有哪几类信息？各占多少 token？怎么测出来的？",
+    "Lost in the Middle 现象对你组织长上下文有什么具体启示？"
+  ],
+  pitfalls:[
+    "别把 RAG 当上下文管理的全部：检索只是信息供给的手段之一",
+    "摘要不是免费的：压缩必然丢细节，关键决策信息要保留原文",
+    "上下文工程是持续调优的过程，没有一劳永逸的最优解"
+  ]
+},
+{
+  icon:"wrench", title:"Agent 工程化", weeks:"3–4 周", level:"高级",
+  c1:"#64879c", c2:"#82a2b6", widget:"evals",
+  tagline:"从「能跑的 Demo」到「可靠的产品」：评估体系、可观测性、错误处理、成本控制与多 Agent 协作。",
+  prereq:"完成阶段四、五，有一个自己的 Agent 项目。",
+  axioms:[
+    {t:"不可度量即不可改进", d:"概率系统的每次改动（换 prompt、换模型、改工具）都可能引入回归。Evals 就是概率软件的单元测试——没有它，所有优化都是玄学。"},
+    {t:"可靠 = 概率核心 + 确定性护栏", d:"LLM 是概率组件；工程化的本质是用确定性手段（重试、预算、审批、降级）把概率输出包进可靠边界。"}
+  ],
+  goals:[
+    "建立评估（Evals）思维：能量化回答「我的 Agent 好不好」",
+    "接入可观测性工具，看清每一步的耗时、成本与行为",
+    "掌握工程防护：防死循环、错误自愈、降级与人工兜底",
+    "能设计 Supervisor 多 Agent 系统并了解 A2A 互操作"
+  ],
+  groups:[
+    { name:"设计原则", items:[
+      { t:"何时不用 Agent", d:"Anthropic 的建议：能写成固定工作流（每步确定）就别用 Agent；Agent 适合步骤数不可预知、需要模型灵活决策的开放性任务。" },
+      { t:"组合模式谱系", d:"单次增强调用（LLM+工具）→ 链 → 路由 → 编排者-执行者 → 独立 Agent；复杂度递增，成本与延迟也递增，永远选能满足需求的最简单形态。" }
+    ]},
+    { name:"可靠性工程", items:[
+      { t:"防死循环", d:"最大步数限制、token/金额预算熔断、重复动作检测（连续 N 次相同工具调用即中止）。" },
+      { t:"错误自愈", d:"工具失败时不要直接崩：把错误信息作为 observation 喂回模型，让它自己决定换参数重试还是换路——这是 Agent 韧性的关键设计。" },
+      { t:"超时、降级与人审", d:"单步超时控制；模型降级链（旗舰→便宜模型）；高风险操作人工确认兜底（HITL）。" }
+    ]},
+    { name:"评估 Evals（本阶段核心）", items:[
+      { t:"为什么评估是核心", d:"没有度量就没有优化——「感觉变好了」不算数。Agent 开发 = 改 prompt/工具 → 跑评测 → 看分数，形成闭环。", a:"Evals 就是概率软件的单元测试：改了代码必跑，防止「修好一个坏三个」。" },
+      { t:"构建评测集", d:"收集 20–100 条真实用户问题 + 期望结果或评分标准（rubric）；先小后大，持续从坏 case 里补充。" },
+      { t:"LLM-as-judge", d:"用强模型按评分标准给回答打分；注意 judge 存在位置偏差、长度偏差、自我偏好，必须人工抽检校准；高分 ≠ 对，要设计好 rubric。" }
+    ]},
+    { name:"可观测性", items:[
+      { t:"Trace 三层结构", d:"run（一次任务）→ step（每步节点）→ token（每次模型调用的完整 prompt/response），加上延迟与成本字段。", a:"飞机黑匣子：每次任务的全过程记录，出事能还原现场。" },
+      { t:"工具选型", d:"LangSmith（SaaS，与 LangGraph 无缝）/ Langfuse（开源可自部署）/ Phoenix（开源）；先接一个，看清你 Agent 的真实行为。" },
+      { t:"看板与告警", d:"上线后盯四个指标：任务成功率、平均步数、单次任务成本、P95 延迟。" }
+    ]},
+    { name:"成本与多 Agent 工程", items:[
+      { t:"模型分级路由", d:"简单分类/提取交给便宜小模型，复杂推理上旗舰模型——成本能降一个数量级。", a:"律所的做法：简单文书交给实习律师，出庭才请合伙人。" },
+      { t:"缓存与批处理", d:"Prompt Cache 命中相同前缀可大幅省钱（OpenAI 缓存输入约五折、Anthropic 缓存读取约一折，以官网实时定价为准）——所以 system prompt 和工具定义要放前面且保持稳定；非实时任务可用 OpenAI Batch API（约五折、24 小时窗口）。" },
+      { t:"Supervisor 多 Agent 实战", d:"一个调度 Agent 分配任务、汇总结果；执行 Agent 各自独立上下文；A2A 协议让跨框架 Agent 互操作（了解思想即可）。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「LLM-as-judge 打分客观可靠」", a:"judge 模型存在系统性偏差：位置偏差（偏爱第一个答案）、长度偏差（偏爱长回答）、自我偏好（偏爱同家族模型的输出）。分数必须人工抽检校准，否则你的评测集本身就在说谎。" },
+    { q:"「成功率 95% 足够上线」", a:"取决于单次错误的代价：文案写错 5% 可以接受，删错用户文件 0.5% 就是灾难。评估结论必须按业务风险加权，不存在统一的及格线。" }
+  ],
+  resources:[
+    { type:"gh", name:"langfuse/langfuse ★", url:"https://github.com/langfuse/langfuse", desc:"开源 LLM 可观测平台（约 1.5 万 star），可自部署的 LangSmith 替代品，trace/评测/看板一体。" },
+    { type:"blog", name:"Hamel Husain《Your AI Product Needs Evals》", url:"https://hamel.dev/blog/posts/evals/", desc:"评估方法论必读：怎么从零建立 evals，LLM-judge 的坑与校准方法。" },
+    { type:"gh", name:"anthropics/anthropic-cookbook", url:"https://github.com/anthropics/anthropic-cookbook", desc:"官方示例库：工具使用、长上下文、批处理等最佳实践代码。" },
+    { type:"doc", name:"LangSmith 文档", url:"https://docs.smith.langchain.com/", desc:"官方评测与追踪平台文档，evals 概念讲得最系统。" },
+    { type:"gh", name:"a2aproject/A2A", url:"https://github.com/a2aproject/A2A", desc:"Agent-to-Agent 互操作协议（Google 发起、Linux 基金会托管），了解多 Agent 生态的标准方向。" }
+  ],
+  practice:[
+    { name:"接入 Langfuse", desc:"给现有 Agent 全链路打点，看清楚：每步花了多少钱、哪一步最慢、模型真实说了什么。" },
+    { name:"建立评测集", desc:"20 条真实用例 + LLM-judge 评分脚本；改一版 prompt 跑一次分，体验「数据驱动优化」。" },
+    { name:"Supervisor 多 Agent", desc:"调度员 + 研究员 + 写手三角色，产出一份完整调研报告；对比单体 Agent 的成本与质量。" }
+  ],
+  checkpoints:[
+    "你的 Agent「好不好」，用什么数字说话？这个数字怎么来的？",
+    "举三个「不该上 Agent」的真实场景，并说明该用什么替代。",
+    "Agent 死循环有哪些工程防护手段？你的项目里设了几道？",
+    "Prompt Cache 为什么能省钱？什么写法会让缓存失效？"
+  ],
+  pitfalls:[
+    "没有 evals 就优化 = 玄学：先建度量再调优，哪怕只有 20 条用例",
+    "可观测性不是上线后再说：第一天就要有 trace，否则出问题两眼一黑",
+    "别过度工程：多数场景一次「LLM+工具」的增强调用就够了"
+  ]
+},
+{
+  icon:"scroll", title:"论文 + 源码", weeks:"4–6 周（可持续）", level:"高级",
+  c1:"#8f7a9e", c2:"#aa98b8", widget:null,
+  tagline:"读经典论文建立理论深度，读顶级开源项目源码学习工程实现——从「会用」到「真懂」。",
+  prereq:"完成阶段一至六；能独立开发 Agent。",
+  axioms:[
+    {t:"一手信息 > 二手解读", d:"二手解读层层转述必然失真（「涌现」的以讹传讹就是例子）。论文与源码是可验证的一手事实——这是批判性学习的根基。"},
+    {t:"论文给思想，源码给现实", d:"论文回答「为什么有效」，源码回答「工程上怎么做才活下来」。两者交叉验证，才算真懂。"}
+  ],
+  goals:[
+    "精读 10+ 篇 Agent 经典论文，掌握其核心思想与局限",
+    "掌握三遍论文阅读法与源码四步阅读法",
+    "完整读懂至少一个顶级开源 Agent 项目的架构",
+    "能做简化复现（mini 版本）并写输出笔记"
+  ],
+  groups:[
+    { name:"阅读方法", items:[
+      { t:"论文三遍读法", d:"第一遍：标题/摘要/图表，抓贡献（10 分钟，筛掉 80%）；第二遍：方法细节与实验；第三遍：脑中复现，找出可改进点。" },
+      { t:"源码四步法", d:"① 跑起来 → ② 加 print 日志看数据流 → ③ 改一个小功能 → ④ 画出架构图。切忌从头到尾通读。" },
+      { t:"笔记输出", d:"每篇论文 / 每个项目写 300 字：核心贡献 / 方法一句话 / 局限 / 对我项目的启发——输出倒逼理解。" }
+    ]},
+    { name:"论文清单：基础三篇", items:[
+      { t:"Attention Is All You Need（2017）", d:"Transformer 原始论文，一切的起点；配合图解博客食用。" },
+      { t:"GPT-3: Language Models are Few-Shot Learners（2020）", d:"少样本学习能力的发现，scaling 时代的开端。" },
+      { t:"Chain-of-Thought（2022）", d:"「一步一步思考」为什么有效——今天所有推理模型的源头。" }
+    ]},
+    { name:"论文清单：Agent 核心", items:[
+      { t:"ReAct（2022）", d:"推理 + 行动交替——绝大多数 Agent 的直接理论原型。" },
+      { t:"Toolformer（2023）", d:"模型自主学习「何时调用什么 API」。" },
+      { t:"Reflexion（2023）", d:"失败后语言化反思，下一轮注入——语言版强化学习。" },
+      { t:"Tree of Thoughts（2023）", d:"把推理建模为树搜索。" },
+      { t:"Plan-and-Solve（2023）", d:"先规划后执行的两阶段范式。" }
+    ]},
+    { name:"论文清单：记忆与虚拟世界", items:[
+      { t:"MemGPT（2023）", d:"LLM 操作系统隐喻：分层记忆与换页——上下文工程的理论源头。" },
+      { t:"Generative Agents（2023）", d:"斯坦福 AI 小镇：25 个智能体的记忆流、反思与规划机制。" },
+      { t:"Voyager（2023）", d:"Minecraft 里的终身学习 Agent：技能库 + 自动课程。" }
+    ]},
+    { name:"论文清单：评测与前沿", items:[
+      { t:"AgentBench（2023）", d:"系统化评测 Agent 能力的基准。" },
+      { t:"GAIA（2023）", d:"通用助手基准：真实世界的多步推理任务。" },
+      { t:"SWE-agent（2024）", d:"软件工程 Agent；提出 ACI（Agent-Computer Interface）概念——工具界面设计本身是门学问。", a:"API 是给人用的，ACI 是给 Agent 用的：按钮大小、报错方式、反馈粒度都要为「非人类用户」重新设计。" }
+    ]},
+    { name:"源码阅读路线", items:[
+      { t:"第一站：OpenManus", d:"3 小时复刻 Manus 的开源项目（MetaGPT 团队出品），一个主循环讲完整个 Agent——最好的源码入门。" },
+      { t:"第二站：MetaGPT", d:"多 Agent 公司模拟（产品经理/架构师/程序员分工），SOP 理念与论文配套。" },
+      { t:"第三站：langgraph / cline", d:"生产级编排框架抽象（langgraph）与生产级编码 Agent（cline，VSCode 插件）——看真实产品怎么做防护与体验。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「经典论文 = 当前最佳实践」", a:"论文有时代局限：ReAct 提出时模型没有 function calling，只能靠文本协议 + 正则解析；那时有效的技巧（如特定格式的停止词）今天可能已被原生机制取代。学思想（推理与行动交替），落地用现代机制（原生工具调用）。" },
+    { q:"「star 数高的项目最值得学」", a:"star 反映营销与时机，不完全等于代码质量。读源码前先看三样：issue 讨论质量、最近提交活跃度、测试覆盖率。一个精准解决你问题的小项目，胜过万人追捧却与你无关的明星项目。" }
+  ],
+  resources:[
+    { type:"paper", name:"ReAct 论文（arXiv 2210.03629）", url:"https://arxiv.org/abs/2210.03629", desc:"Agent 原型论文，本清单第一优先级。" },
+    { type:"paper", name:"Reflexion（arXiv 2303.11366）", url:"https://arxiv.org/abs/2303.11366", desc:"反思机制原始论文。" },
+    { type:"paper", name:"MemGPT（arXiv 2310.08560）", url:"https://arxiv.org/abs/2310.08560", desc:"分层记忆与 LLM-OS 隐喻。" },
+    { type:"paper", name:"Generative Agents（arXiv 2304.03442）", url:"https://arxiv.org/abs/2304.03442", desc:"斯坦福小镇，记忆流与反思架构。" },
+    { type:"paper", name:"SWE-agent（arXiv 2405.15793）", url:"https://arxiv.org/abs/2405.15793", desc:"软件工程 Agent 与 ACI 设计思想。" },
+    { type:"paper", name:"论文清单（其余篇目）", url:"https://arxiv.org/abs/1706.03762", desc:"其余入口：GPT-3(2005.14165) / CoT(2201.11903) / Toolformer(2302.04761) / ToT(2305.10601) / Voyager(2305.16291) / AgentBench(2308.03688) / GAIA(2311.12983)。" },
+    { type:"gh", name:"FoundationAgents/OpenManus ★", url:"https://github.com/FoundationAgents/OpenManus", desc:"MetaGPT 团队出品，代码极简，最适合入门读的 Agent 实现。" },
+    { type:"gh", name:"FoundationAgents/MetaGPT", url:"https://github.com/FoundationAgents/MetaGPT", desc:"约 4.5 万 star 的多 Agent 框架，SOP 理念，有配套论文。" },
+    { type:"gh", name:"cline/cline", url:"https://github.com/cline/cline", desc:"生产级编码 Agent（VSCode 插件），学习工具设计与安全防护。" },
+    { type:"gh", name:"SWE-agent/SWE-agent", url:"https://github.com/SWE-agent/SWE-agent", desc:"普林斯顿软件工程 Agent，论文配套代码。" }
+  ],
+  practice:[
+    { name:"精读 + 输出", desc:"精读 ReAct 与 Reflexion，各写一篇博客或思维导图（发到知乎/掘金，公开输出倒逼理解）。" },
+    { name:"OpenManus 剖析", desc:"找到主循环所在文件，画出完整流程图（含每个分支），写一篇源码解析。" },
+    { name:"提一个真实 PR", desc:"给 OpenManus / MetaGPT 提交 PR：加一个新工具、修一个 bug 或改进文档——开源协作也是工程能力。" },
+    { name:"mini-Reflexion 复现", desc:"在阶段四的百行 Agent 上实现论文里的反思循环，构造 10 个会失败的任务，对比有无反思的通过率。" }
+  ],
+  checkpoints:[
+    "用三句话讲清楚 ReAct 论文的贡献。",
+    "OpenManus 的规划→执行循环在哪个文件？流程是什么？",
+    "MetaGPT 的 SOP（标准作业程序）理念解决了多 Agent 的什么问题？",
+    "SWE-agent 提出的 ACI 是什么？对你的工具设计有何启发？"
+  ],
+  pitfalls:[
+    "论文别从头精读：三遍读法第一遍就筛掉 80%",
+    "源码别通读：带着问题找主线，主循环优先",
+    "复现一篇 > 泛读十篇：动过手的才真正属于你"
+  ]
+},
+{
+  icon:"rocket", title:"实现 + 真实产品", weeks:"持续迭代", level:"实战",
+  c1:"#7a9480", c2:"#98b09d", widget:null,
+  tagline:"从零造一个 mini-agent 框架，再找一个真实痛点做出有人用的产品——学习的终点是作品。",
+  prereq:"完成全部前序阶段。",
+  axioms:[
+    {t:"用户不为模型付费，只为问题被解决付费", d:"产品价值 = 问题被解决的程度 × 频次 × 代价。模型选型只是成本函数的一个变量——永远从用户问题倒推技术，而不是从技术正推场景。"},
+    {t:"AI 产品的护城河在数据和反馈闭环", d:"模型人人可调（半年一换代），你基于旧模型的优化可能一夜贬值；但你对垂直问题的理解、私有数据和评测集，是随时间增值的资产。"}
+  ],
+  goals:[
+    "不依赖任何框架，实现属于自己的 mini-agent 框架",
+    "找到一个真实痛点，4 周内做出 MVP 并获取种子用户",
+    "建立数据飞轮：用户反馈 → 评测集 → 迭代优化",
+    "完成部署上线：成本可控、安全合规、可监控"
+  ],
+  groups:[
+    { name:"造轮子：mini-agent 框架", items:[
+      { t:"目标与范围", d:"纯手写实现：状态管理 + Agent 循环 + 工具注册表 + 上下文压缩 + 持久化记忆 + 多会话——功能覆盖你前面手写的所有组件。" },
+      { t:"检验标准", d:"能用它复刻阶段四的百行 Agent，且更完整；接口设计得让自己愿意用——这就是框架设计的最初练习。" }
+    ]},
+    { name:"找到真问题", items:[
+      { t:"选题三原则", d:"① 自己有真实痛点（你是第一个用户）② 高频发生 ③ 容错率较高（错了不致命）。好选题 > 好技术。" },
+      { t:"反面教材", d:"「又一个通用 ChatGPT 套壳」没有生存空间；垂直、具体、深入才能赢。" },
+      { t:"用户访谈", d:"找 5 个目标用户聊 20 分钟，记录他们的原话（他们现在怎么解决这个问题、愿意付多少钱）——需求验证先于写代码。" }
+    ]},
+    { name:"技术选型与 MVP", items:[
+      { t:"推荐技术栈", d:"后端 FastAPI + 前端 Next.js + 数据库 Postgres + 队列 Redis；不要在选型上纠结，都是成熟方案。" },
+      { t:"模型策略", d:"供应商可切换（API + Ollama 本地兜底）；用阶段六的分级路由控成本。" },
+      { t:"四周 MVP 计划", d:"周 1 打通核心链路（能完成一次完整任务）；周 2 打磨 Agent 循环与工具；周 3 评测 + 安全 + 限流；周 4 部署并找 10 个种子用户。" }
+    ]},
+    { name:"上线与迭代", items:[
+      { t:"部署", d:"Docker + 云服务器（或 Vercel / Fly.io 免运维）；域名 + HTTPS + 错误监控（Sentry）。" },
+      { t:"安全与成本", d:"限流防刷、内容审核、密钥用环境变量管理、每用户每日成本上限熔断。" },
+      { t:"数据飞轮", d:"用户反馈和 bad case 自动沉淀进评测集 → 驱动下一版优化——这是 AI 产品最核心的护城河。", a:"雪球效应：用户越用，评测集越准；评测集越准，产品越好用。" }
+    ]},
+    { name:"进阶方向", items:[
+      { t:"垂直深耕", d:"选一个行业（法律/教育/医疗/电商）深入：领域数据 + 领域评测才是壁垒，模型本身不是。" },
+      { t:"模型层面进阶", d:"LoRA 微调小模型压成本、了解 RLHF/DPO 对齐流程——应用工程师够用即可。" }
+    ]}
+  ],
+  adversarial:[
+    { q:"「我的产品有 20 个功能，很强大」", a:"早期产品的死因几乎从来不是功能少。每个功能都稀释注意力并增加出错面（Agent 尤其：每个功能都是新的失败模式入口）。MVP 阶段，砍功能比加功能更重要。" },
+    { q:"「Demo 跑通了，产品只差工程收尾」", a:"差得远：上线后才是真正的成本——长尾失败案例的运营、成本控制、内容安全、用户预期管理。经验比例：Demo 到可用产品 ≈ 1:10 的投入。先做「小而可靠」，再谈扩展。" }
+  ],
+  resources:[
+    { type:"gh", name:"open-webui/open-webui ★", url:"https://github.com/open-webui/open-webui", desc:"高星生产级 ChatUI，学习成熟 AI 产品全栈架构（也可直接用作你的前端）。" },
+    { type:"gh", name:"infiniflow/ragflow", url:"https://github.com/infiniflow/ragflow", desc:"生产级 RAG 引擎，看深度文档理解技术如何落地。" },
+    { type:"gh", name:"FlowiseAI/Flowise", url:"https://github.com/FlowiseAI/Flowise", desc:"可视化 Agent 构建平台，借鉴产品交互设计。" },
+    { type:"gh", name:"lobehub/lobe-chat", url:"https://github.com/lobehub/lobe-chat", desc:"高星开源聊天应用，优秀的全栈工程范本。" },
+    { type:"gh", name:"CopilotKit/CopilotKit", url:"https://github.com/CopilotKit/CopilotKit", desc:"把 Agent 嵌入 React 应用的框架，做产品 UI 的捷径。" },
+    { type:"gh", name:"ollama/ollama", url:"https://github.com/ollama/ollama", desc:"本地模型运行时，产品降本与私有化部署的标配。" }
+  ],
+  practice:[
+    { name:"发布 mini-agent 框架", desc:"开源到 GitHub：完整 README、架构图、快速上手示例——你的第一块技术名片。" },
+    { name:"垂直产品 MVP", desc:"按四周计划做出 MVP，找到 10 个真实用户用起来（哪怕免费）。" },
+    { name:"指标看板", desc:"搭一个简单看板：日活、任务成功率、单次成本、次日留存——开始用数据经营产品。" }
+  ],
+  checkpoints:[
+    "一句话说清你的产品「为谁、解决什么问题、比现有方案好在哪」。",
+    "单用户完成一次任务花多少钱？怎么算出来的？怎么优化？",
+    "任务成功率是多少？用什么方法测的？",
+    "下一个版本的迭代方向，由什么数据决定？"
+  ],
+  pitfalls:[
+    "完美主义是 MVP 大敌：先丑后好，先跑通再优化",
+    "别追新模型：模型是可替换的零件，对问题的理解和数据才是壁垒",
+    "一个人做产品，砍功能比加功能更重要"
+  ]
+}
+];
+
+/* ============================================================
+   二、术语表
+============================================================ */
+const GLOSSARY = [
+  {t:"Token（词元）", s:1, d:"模型处理文本的最小单位，由分词器切分；模型看到的是 token 编号序列，不是字符。"},
+  {t:"上下文窗口", s:1, d:"单次调用中模型能「看到」的 token 上限，也是它全部的工作记忆。"},
+  {t:"Temperature（温度）", s:1, d:"采样分布的「尖锐度」调节：越低越保守（倾向最高概率），越高越随机。与 top_p 只调其一。"},
+  {t:"Top-p（核采样）", s:1, d:"只从累计概率前 p 的候选 token 中采样，截断概率长尾。"},
+  {t:"幻觉（Hallucination）", s:1, d:"模型流畅地编造不实内容——源于它本质是概率生成而非事实检索。"},
+  {t:"Embedding（向量化）", s:1, d:"把文本映射成高维向量，语义相近则向量距离近；RAG 与语义检索的地基。"},
+  {t:"预训练 / 微调 / RLHF", s:1, d:"模型训练三步：海量文本学语言规律 → 指令数据学听话 → 人类偏好对齐。"},
+  {t:"Prompt（提示词）", s:1, d:"给模型的输入文本；结构化四件套：角色 + 任务 + 约束 + 输出格式。"},
+  {t:"Few-shot（少样本）", s:1, d:"在 prompt 中给几个输入输出示例，显著提升输出格式与风格稳定性。"},
+  {t:"思维链（CoT）", s:1, d:"让模型「一步一步思考」再作答，在强模型的推理任务上效果明显，代价是 token 增加。"},
+  {t:"RAG（检索增强生成）", s:2, d:"先检索资料再让模型基于资料回答，缓解幻觉与知识过时。"},
+  {t:"Chunk（切块）", s:2, d:"把长文档切成小块便于检索；切块质量是 RAG 效果的第一决定因素。"},
+  {t:"向量库", s:2, d:"专门存储和相似度检索向量的数据库（FAISS / Chroma / Milvus）。"},
+  {t:"LCEL", s:2, d:"LangChain 表达式语言：用管道 | 组合 Runnable 组件的声明式写法。"},
+  {t:"Memory（框架记忆）", s:2, d:"本质是无状态 API 之上的消息列表管理：窗口记忆或摘要记忆。"},
+  {t:"StateGraph（状态图）", s:3, d:"LangGraph 中以状态为核心的图编排容器：节点读写共享状态，边决定顺序。"},
+  {t:"条件边（Conditional Edge）", s:3, d:"根据当前状态动态选择下一个节点；工具循环「有调用→工具节点，无→结束」的路由灵魂。"},
+  {t:"Reducer（如 add_messages）", s:3, d:"定义状态字段的合并策略：默认覆盖，add_messages 为追加。"},
+  {t:"Checkpointer（存档器）", s:3, d:"每步自动持久化图状态，支持断点续跑、多会话隔离与时间旅行回放。"},
+  {t:"HITL（Human-in-the-loop）", s:3, d:"关键操作前中断执行，等人工审批后继续；生产级 Agent 的安全标配。"},
+  {t:"Function Calling（工具调用）", s:4, d:"模型输出结构化的「工具调用请求」（名称+参数），由外部代码真正解析与执行。"},
+  {t:"ReAct", s:4, d:"Thought→Action→Observation 交替循环的 Agent 范式，2022 年论文提出。"},
+  {t:"Reflexion（反思）", s:4, d:"失败后用自然语言总结原因并注入下一轮上下文的自我改进机制。"},
+  {t:"Plan-and-Execute（规划执行）", s:4, d:"先拆解任务清单再逐步执行的两阶段范式，适合长任务。"},
+  {t:"长期记忆", s:4, d:"跨会话的持久记忆，载体：向量库 / 文件 / 数据库；核心是写入与取回策略。"},
+  {t:"MCP（Model Context Protocol）", s:4, d:"Anthropic 2024 年开源的工具接入标准协议：server 提供工具、client 消费，一次封装处处可用。"},
+  {t:"A2A 协议", s:4, d:"Google 发起的 Agent 间互操作协议（Linux 基金会托管）：跨框架 Agent 的发现与协作。"},
+  {t:"提示注入（Prompt Injection）", s:4, d:"在「数据」中藏入「指令」劫持模型行为；间接注入（经网页/工具返回值）是 Agent 最大安全风险。"},
+  {t:"上下文工程（Context Engineering）", s:5, d:"为每次调用组装「刚刚好的信息」的系统工程：管理 system/工具/记忆/检索/历史的信息供给。"},
+  {t:"Compaction（压缩）", s:5, d:"把长对话历史自动摘要成短文本以释放窗口空间（如 Claude Code 的 /compact）。"},
+  {t:"分层记忆", s:5, d:"MemGPT 提出：工作记忆（窗口）→ 短期（摘要）→ 长期（外部库），像操作系统内存换页。"},
+  {t:"子 Agent（Sub-agent）", s:5, d:"拥有独立上下文的下级 Agent：干「脏活」不污染主上下文，只回传结论。"},
+  {t:"Lost in the Middle", s:5, d:"模型对长上下文的开头结尾记忆最牢、中间最弱的现象（Liu et al., 2023）。"},
+  {t:"Evals（评估）", s:6, d:"系统化评测集 + 打分流程，概率软件的「单元测试」；没有度量就没有优化。"},
+  {t:"LLM-as-judge", s:6, d:"用强模型按 rubric 给输出打分；存在位置/长度/自我偏好偏差，需人工抽检校准。"},
+  {t:"Trace（追踪）", s:6, d:"一次任务的完整执行记录：每步的 prompt、响应、耗时、成本——可观测性的核心数据。"},
+  {t:"Prompt Cache（提示缓存）", s:6, d:"相同前缀的缓存命中可大幅降低输入成本（OpenAI 约五折 / Anthropic 读取约一折）。"},
+  {t:"Supervisor（主管模式）", s:6, d:"一个调度 Agent 负责分派任务与汇总结果的多 Agent 编排模式。"},
+  {t:"Handoff（交接）", s:6, d:"Swarm 模式中一个 Agent 把控制权连同上下文移交给另一个 Agent。"},
+  {t:"模型分级路由", s:6, d:"简单任务用便宜小模型、复杂任务用旗舰模型的成本优化策略。"},
+  {t:"ACI（Agent-Computer Interface）", s:7, d:"SWE-agent 提出：为 Agent（而非人类）设计的工具界面——报错方式、反馈粒度都不同。"},
+  {t:"LoRA", s:8, d:"低秩适配微调：只训练少量附加参数即可定制模型，低成本私有化手段。"},
+  {t:"数据飞轮", s:8, d:"用户反馈 → 沉淀评测集 → 驱动产品迭代 → 吸引更多用户的正向循环。"}
+];
+
+/* ============================================================
+   三、交互演示数据
+============================================================ */
+const TOKEN_EXAMPLES = [
+  {
+    label:"古诗（高确定性）",
+    pre:"春眠不觉",
+    opts:[["晓",88],["醒",5],["得",3],["的",2],["①",2]],
+    tip:"训练语料里下一句几乎是唯一的，分布极度集中——这是模型「背诵」的表现。"
+  },
+  {
+    label:"日常对话（中等）",
+    pre:"今天天气真",
+    opts:[["好",45],["不错",23],["差",12],["热",9],["冷",6],["啊",5]],
+    tip:"日常表达有多个合理走向，分布相对平缓——temperature 在这里影响最明显。"
+  },
+  {
+    label:"数学（近乎确定）",
+    pre:"1+1=",
+    opts:[["2",92],["1",3],["=",2],["0",2],["①",1]],
+    tip:"模型是从数据中学到「1+1 后面通常跟 2」，并非真的在计算——换个没见过的算式它就可能错。"
+  }
+];
+
+const RAG_NODES = {
+  lane1:[
+    ["文档加载","Loader 把 PDF/网页/数据库读成统一的 Document 对象（文本 + 元数据）。"],
+    ["切分","按分隔符层级把长文切成 chunk；chunk_size 与 overlap 的权衡是检索质量的第一决定因素。"],
+    ["向量化","Embedding 模型把每个 chunk 变成向量——语义相近的文本向量距离近。"],
+    ["向量库","FAISS / Chroma 等按向量相似度建索引，毫秒级找回「最像问题」的 K 个 chunk。"]
+  ],
+  lane2:[
+    ["用户问题","在线阶段从提问开始——注意：离线索引只做一次，问答每次都走下半条流水线。"],
+    ["向量化","问题也要变成向量，才能和库里的 chunk 计算相似度。"],
+    ["检索 Top-K","取回最相关的 3–10 个文本块；这里的质量直接决定答案质量。"],
+    ["拼装 Prompt","把检索到的资料塞进「请仅根据以下资料回答」的模板，并附引用来源。"],
+    ["LLM 生成","模型基于给定资料作答——资料里没有的就不该说（幻觉被约束住了）。"],
+    ["答案","带引用来源的最终回答，便于人工核验。"]
+  ]
+};
+
+const GRAPH_PHASES = [
+  {node:"gAgent", edge:"e1", txt:"① agent 节点：把当前状态（历史 + 工具结果）发给 LLM"},
+  {node:"gRoute", edge:"e2", txt:"② 路由判断：模型的回复里有工具调用请求吗？"},
+  {node:"gTool",  edge:"e3", txt:"③ tool 节点：解析参数 → 真正执行 → 结果写回状态"},
+  {node:"gAgent", edge:"e4", txt:"④ 带着工具结果回到 agent，重复直到模型不再要求调用工具 → END"}
+];
+
+const REACT_STEPS = [
+  {t:"user", x:"帮我看看北京今天适不适合跑步。"},
+  {t:"thought", x:"用户想知道适不适合跑步，这取决于天气和空气质量。我需要先查北京今天的天气。"},
+  {t:"action", x:'get_weather(city="北京", date="today")'},
+  {t:"observation", x:'{"天气":"晴","气温":"12°C","风力":"西北风3级","AQI":45,"空气质量":"优"}'},
+  {t:"thought", x:"晴、12°C、AQI 优、风 3 级——条件都不错。数据已足够，不需要再调用工具，可以给出建议了。"},
+  {t:"final", x:"今天北京晴、12°C、空气质量优，很适合跑步。注意西北风稍大，逆风跑会费力一些，建议选择顺风路线返回。"}
+];
+
+/* ============================================================
+   四、进度存储与渲染
+============================================================ */
+const KEY = "agentLearnProgress.v1";
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ progress = {}; }
+const save = () => localStorage.setItem(KEY, JSON.stringify(progress));
+
+STAGES.forEach((s, si) => {
+  s.id = "s" + si;
+  s.groups.forEach((g, gi) => g.items.forEach((it, ii) => { it.id = "s"+si+"-g"+gi+"-i"+ii; }));
+  s.practice.forEach((p, pi) => { p.id = "s"+si+"-p"+pi; });
+  s.checkpoints.forEach((c, ci) => { c.id = "s"+si+"-c"+ci; });
+});
+
+const itemCount = s =>
+  s.groups.reduce((n,g) => n + g.items.length, 0) + s.practice.length + s.checkpoints.length;
+const stageDone = s =>
+  s.groups.reduce((n,g) => n + g.items.filter(i => progress[i.id]).length, 0)
+  + s.practice.filter(p => progress[p.id]).length
+  + s.checkpoints.filter(c => progress[c.id]).length;
+const stagePct = s => Math.round(stageDone(s) / itemCount(s) * 100);
+const totals = () => {
+  let total = 0, done = 0;
+  STAGES.forEach(s => { total += itemCount(s); done += stageDone(s); });
+  return { total, done, pct: Math.round(done / total * 100) };
+};
+
+let current = 0;
+let widgetTimers = [];
+const clearTimers = () => { widgetTimers.forEach(t => clearInterval(t)); widgetTimers = []; };
+
+/* ---------- 头部 ---------- */
+const RING_C = 2 * Math.PI * 25;
+function renderHeader(){
+  const t = totals();
+  document.getElementById("stat-done").textContent = t.done;
+  document.getElementById("stat-total").textContent = t.total;
+  const fg = document.getElementById("ringFg");
+  fg.style.strokeDasharray = RING_C;
+  fg.style.strokeDashoffset = RING_C * (1 - t.pct / 100);
+  document.getElementById("ring-txt").textContent = t.pct + "%";
+}
+
+/* ---------- Stepper ---------- */
+function renderStepper(){
+  const el = document.getElementById("stepper");
+  el.innerHTML = STAGES.map((s,i) => {
+    const pct = stagePct(s);
+    return '<div class="step '+(i===current?"active ":"")+(pct===100?"done":"")+'" data-i="'+i+'">'
+      + '<div class="dot">'+(pct===100?"✓":ic(s.icon,19,1.6))+'</div>'
+      + '<div class="lbl">'+(i+1)+'. '+s.title+'</div>'
+      + '<div class="pct">'+pct+'%</div>'
+      + '<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  }).join("");
+  el.querySelectorAll(".step").forEach(d => d.addEventListener("click", () => go(+d.dataset.i)));
+}
+
+/* ---------- 侧边栏 ---------- */
+function renderSidebar(){
+  const el = document.getElementById("sidebar");
+  el.innerHTML = '<div class="side-title">学习路线</div>' + STAGES.map((s,i) => {
+    const pct = stagePct(s);
+    return '<div class="side-item '+(i===current?"active":"")+'" data-i="'+i+'" style="--c1:'+s.c1+';--c2:'+s.c2+'">'
+      + '<div class="n">'+ic(s.icon,16)+'</div>'
+      + '<div class="t"><b>'+(i+1)+'. '+s.title+'</b>'
+      + '<span>'+s.weeks+' · '+stageDone(s)+'/'+itemCount(s)+'</span>'
+      + '<div class="mini-bar"><i style="width:'+pct+'%"></i></div></div></div>';
+  }).join("") + '<div class="side-hint">← → 方向键切换阶段<br>点击卡片勾选学习点</div>';
+  el.querySelectorAll(".side-item").forEach(d => d.addEventListener("click", () => go(+d.dataset.i)));
+}
+
+/* ---------- 知识点条目 ---------- */
+const itemHTML = it => {
+  const ana = it.a ? '<span class="ana"><b>类比</b>'+it.a+'</span>' : '';
+  return '<label class="item" id="loc-'+it.id+'"><input type="checkbox" class="chk" data-id="'+it.id+'" '+(progress[it.id]?"checked":"")+'">'
+    + '<span class="box"></span>'
+    + '<span class="txt"><b>'+it.t+'</b><span class="d">'+it.d+'</span>'+ana+'</span></label>';
+};
+
+const badgeName = { gh:"GitHub", doc:"文档", paper:"论文", blog:"博客", video:"视频" };
+
+/* ---------- 主内容 ---------- */
+function renderStage(){
+  clearTimers();
+  const s = STAGES[current];
+  const pct = stagePct(s);
+  const prev = STAGES[current-1], next = STAGES[current+1];
+
+  document.getElementById("content").innerHTML =
+  '<div class="stage-wrap" style="--c1:'+s.c1+';--c2:'+s.c2+'">'
+  + '<div class="stage-hero">'
+    + '<div class="row"><div class="big-em">'+ic(s.icon,42,1.4)+'</div>'
+    + '<div style="flex:1;min-width:220px"><h1>阶段 '+(current+1)+'：'+s.title+'</h1>'
+    + '<div class="tagline">'+s.tagline+'</div>'
+    + '<div class="meta-chips"><span class="chip">建议时长 <b>'+s.weeks+'</b></span>'
+    + '<span class="chip">难度 <b>'+s.level+'</b></span>'
+    + '<span class="chip">前置：'+s.prereq+'</span></div></div></div>'
+    + '<div class="stage-progress"><span>本阶段进度</span>'
+    + '<div class="pb"><i style="width:'+pct+'%"></i></div>'
+    + '<span class="pc">'+stageDone(s)+'/'+itemCount(s)+' · '+pct+'%</span></div>'
+    + (pct===100 ? '<div class="done-celebrate" style="display:block">恭喜！本阶段全部完成，可以进入下一阶段了</div>' : '')
+  + '</div>'
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("atom",14)+'</span>第一性原理</h2>'
+    + '<div class="hint">本阶段的「物理定律」——所有技术都由这些根本约束推导而来。理解了它们，具体技术只需要「推导」而不需要「背诵」。</div>'
+    + '<div class="axioms">' + s.axioms.map(a =>
+      '<div class="axiom"><span class="ax-ic">'+ic("atom",14)+'</span><div><b>'+a.t+'</b><p>'+a.d+'</p></div></div>').join("") + '</div></div>'
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("target",14)+'</span>学习目标</h2>'
+    + '<div class="hint">完成本阶段后，你应该能够：</div>'
+    + '<ul class="goals">'+s.goals.map(g=>'<li>'+g+'</li>').join("")+'</ul></div>'
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("book-open",14)+'</span>知识点清单</h2>'
+    + '<div class="hint">逐项学习并勾选，进度自动保存。带「类比」标注的概念先看类比再看解释，理解更快。</div>'
+    + s.groups.map(g => '<div class="group"><h3><span class="gn">'+g.name+'</span></h3>'
+      + '<div class="items">'+g.items.map(itemHTML).join("")+'</div></div>').join("")
+    + '</div>'
+
+  + (s.widget ? '<div class="card reveal"><h2><span class="ic">'+ic("gamepad-2",14)+'</span>交互演示</h2>'
+      + '<div class="hint">先动手玩一遍建立直觉，再回头看知识点。</div>'
+      + '<div id="widgetBox"></div></div>' : '')
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("scale",14)+'</span>对抗性审视</h2>'
+    + '<div class="hint">对每个流行说法发起「反方挑战」：它什么时候是错的？学完本阶段，你应该能独立反驳这些误区——这是检验真理解的试金石。</div>'
+    + '<div class="adv">' + s.adversarial.map(a =>
+      '<div class="adv-item"><div class="adv-q">'+a.q+'<span class="tog">▼</span></div>'
+      + '<div class="adv-a"><p>'+a.a+'</p></div></div>').join("") + '</div></div>'
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("library",14)+'</span>推荐资源</h2>'
+    + '<div class="hint">已按推荐顺序排列，star 数为约数。</div>'
+    + '<div class="res-list">' + s.resources.map((r,ri) =>
+      '<div class="res" id="res-'+s.id+'-'+ri+'"><span class="badge '+r.type+'">'+badgeName[r.type]+'</span>'
+      + '<div class="r-body"><a href="'+r.url+'" target="_blank" rel="noopener">'+r.name+'</a><p>'+r.desc+'</p></div></div>').join("")
+    + '</div></div>'
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("hammer",14)+'</span>实战练习</h2>'
+    + '<div class="hint">学完知识点后动手完成，做完勾选。</div>'
+    + '<div class="items">' + s.practice.map(p =>
+      '<label class="item"><input type="checkbox" class="chk" data-id="'+p.id+'" '+(progress[p.id]?"checked":"")+'>'
+      + '<span class="box"></span><span class="txt"><b>'+p.name+'</b><span class="d">'+p.desc+'</span></span></label>').join("")
+    + '</div></div>'
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("circle-check-big",14)+'</span>毕业检查点</h2>'
+    + '<div class="hint">能不看资料口头回答这些问题（费曼检验），才算真正毕业。</div>'
+    + '<div class="items">' + s.checkpoints.map((c,ci) =>
+      '<label class="item"><input type="checkbox" class="chk" data-id="'+c.id+'" '+(progress[c.id]?"checked":"")+'>'
+      + '<span class="box"></span><span class="txt"><b>Q'+(ci+1)+'. '+c+'</b></span></label>').join("")
+    + '</div></div>'
+
+  + '<div class="card reveal"><h2><span class="ic">'+ic("triangle-alert",14)+'</span>避坑指南</h2>'
+    + '<ul class="pitfalls">'+s.pitfalls.map(p=>'<li>'+p+'</li>').join("")+'</ul></div>'
+
+  + '<div class="nav-btns">'
+    + '<button id="btnPrev" '+(current===0?"disabled":"")+'><span class="dir">← 上一阶段</span><b>'+(prev?prev.title:"已经是第一阶段")+'</b></button>'
+    + '<button class="next" id="btnNext" '+(current===STAGES.length-1?"disabled":"")+'><span class="dir">下一阶段 →</span><b>'+(next?next.title:"已经是最后阶段，开始做产品吧！")+'</b></button>'
+  + '</div></div>';
+
+  document.getElementById("btnPrev").addEventListener("click", () => go(current-1));
+  document.getElementById("btnNext").addEventListener("click", () => go(current+1));
+
+  // 对抗性审视折叠交互
+  document.querySelectorAll(".adv-q").forEach(q =>
+    q.addEventListener("click", () => q.parentElement.classList.toggle("open")));
+
+  // 滚动渐显
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+  }), {threshold:.06});
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  if(s.widget) initWidget(s.widget);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function go(i){
+  if(i < 0 || i >= STAGES.length) return;
+  current = i;
+  location.hash = "s" + (i+1);
+  renderStepper(); renderSidebar(); renderStage();
+}
+
+/* ---------- 勾选事件 ---------- */
+document.addEventListener("change", e => {
+  if(!e.target.classList.contains("chk")) return;
+  const id = e.target.dataset.id;
+  const s = STAGES[current];
+  const pctBefore = stagePct(s);
+  if(e.target.checked) progress[id] = true; else delete progress[id];
+  save();
+  renderHeader(); renderStepper(); renderSidebar();
+  const pct = stagePct(s);
+  const pb = document.querySelector(".stage-progress .pb i");
+  if(pb) pb.style.width = pct + "%";
+  const pc = document.querySelector(".stage-progress .pc");
+  if(pc) pc.textContent = stageDone(s)+"/"+itemCount(s)+" · "+pct+"%";
+  const cel = document.querySelector(".done-celebrate");
+  if(cel) cel.style.display = pct===100 ? "block" : "none";
+  if(pctBefore < 100 && pct === 100){
+    confetti();
+    toast("阶段 "+(current+1)+"「"+s.title+"」全部完成！");
+    renderStage(); // 重绘以更新 stepper 完成态
+  }
+});
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+/* ---------- 彩带 ---------- */
+function confetti(){
+  const cvs = document.getElementById("confetti");
+  const ctx = cvs.getContext("2d");
+  cvs.width = innerWidth; cvs.height = innerHeight;
+  const colors = ["#8a90a8","#a48fc8","#b5899a","#c2a375","#84a892","#7d94b8"];
+  const parts = [];
+  for(let i=0;i<130;i++){
+    parts.push({
+      x: cvs.width/2 + (Math.random()-.5)*cvs.width*.5,
+      y: -20 - Math.random()*150,
+      vx: (Math.random()-.5)*7,
+      vy: 2+Math.random()*4,
+      r: 4+Math.random()*5, rot: Math.random()*Math.PI,
+      vr: (Math.random()-.5)*.25,
+      c: colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+  const t0 = performance.now();
+  (function frame(t){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += .06; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6); ctx.restore();
+    });
+    if(t - t0 < 3200) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,cvs.width,cvs.height);
+  })(t0);
+}
+
+/* ============================================================
+   五、交互演示
+============================================================ */
+function initWidget(kind){
+  const box = document.getElementById("widgetBox");
+  if(kind === "token") initTokenWidget(box);
+  else if(kind === "rag") initRagWidget(box);
+  else if(kind === "graph") initGraphWidget(box);
+  else if(kind === "react") initReactWidget(box);
+  else if(kind === "ctx") initCtxWidget(box);
+  else if(kind === "evals") initEvalsWidget(box);
+}
+
+/* --- 1. Token 预测器 --- */
+function initTokenWidget(box){
+  let ex = TOKEN_EXAMPLES[1], T = 1.0, lastPick = null, lastP = 0;
+  box.innerHTML =
+    '<div class="widget">'
+    + '<div class="tk-chips">'+TOKEN_EXAMPLES.map((e,i)=>
+        '<span class="tk-chip'+(e===ex?" on":"")+'" data-i="'+i+'">'+e.label+'</span>').join("")+'</div>'
+    + '<div class="tk-sentence"><span id="tkPre"></span><b class="tk-pick" id="tkPick"></b><span class="tk-caret"></span></div>'
+    + '<div class="tk-ctrl"><span style="font-size:13px">Temperature</span>'
+    + '<input type="range" id="tkRange" min="0.1" max="2" step="0.1" value="1">'
+    + '<span class="tk-tv" id="tkT">1.0</span></div>'
+    + '<div class="tk-bars" id="tkBars"></div>'
+    + '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'
+    + '<button class="wbtn" id="tkSample">采样一次</button>'
+    + '<button class="wbtn ghost" id="tkReset">重置</button></div>'
+    + '<div class="tk-note" id="tkNote">拖动滑杆：柱状图是模型给出的基准概率分布经 temperature 重新加权后的「实际抽取概率」。点「采样一次」模拟模型生成下一个 token。</div>'
+    + '<div class="w-cap">真实模型逐 token 重复这个过程：每生成一个 token 都重新掷一次（加权）骰子，并把新 token 拼回输入再掷下一次——这就是「自回归生成」。temperature 低 = 骰子配重偏向大概率项；高 = 冷门项也有机会。<br>试着把 temperature 拉到 2.0 再采样几次，你就亲眼见到了模型「胡言乱语」的原理。</div>'
+    + '</div>';
+
+  const bars = box.querySelector("#tkBars"), note = box.querySelector("#tkNote");
+  function dist(){
+    const ws = ex.opts.map(o => Math.pow(o[1]/100, 1/T));
+    const sum = ws.reduce((a,b)=>a+b,0);
+    return ws.map(w => w/sum*100);
+  }
+  function draw(){
+    box.querySelector("#tkPre").textContent = ex.pre;
+    const d = dist();
+    const mx = Math.max(...d);
+    bars.innerHTML = ex.opts.map((o,i)=>
+      '<div class="tk-row"><span class="tk-tok">'+o[0]+'</span>'
+      + '<div class="tk-track"><div class="tk-fill" style="width:'+(d[i]/mx*100)+'%"></div></div>'
+      + '<span class="tk-p">基准 '+o[1]+'% → 实际 '+d[i].toFixed(1)+'%</span></div>').join("");
+  }
+  box.querySelector("#tkRange").addEventListener("input", e => {
+    T = +e.target.value;
+    box.querySelector("#tkT").textContent = T.toFixed(1);
+    draw();
+  });
+  box.querySelectorAll(".tk-chip").forEach(ch => ch.addEventListener("click", () => {
+    ex = TOKEN_EXAMPLES[+ch.dataset.i];
+    box.querySelectorAll(".tk-chip").forEach(c=>c.classList.remove("on"));
+    ch.classList.add("on");
+    lastPick = null; draw();
+    box.querySelector("#tkPick").textContent = "";
+    note.textContent = "提示 · " + ex.tip;
+  }));
+  box.querySelector("#tkSample").addEventListener("click", () => {
+    const d = dist();
+    let r = Math.random()*100, idx = 0;
+    for(let i=0;i<d.length;i++){ r -= d[i]; if(r<=0){ idx = i; break; } }
+    lastPick = ex.opts[idx][0]; lastP = ex.opts[idx][1];
+    const pk = box.querySelector("#tkPick");
+    pk.textContent = lastPick;
+    pk.style.animation = "none"; void pk.offsetWidth; pk.style.animation = "";
+    note.innerHTML = "采样到 <b>"+lastPick+"</b>（基准概率仅 "+lastP+
+      "%，在 temperature="+T.toFixed(1)+" 下的实际抽取概率 "+d[idx].toFixed(1)+
+      "%）。"+(T<=0.3?"当前温度很低，几乎必然选最大概率项（≈贪心解码）。":(T>=1.5?"当前温度很高，冷门 token 也很容易被抽中——这就是「发疯」的原理。":""));
+  });
+  box.querySelector("#tkReset").addEventListener("click", () => {
+    box.querySelector("#tkPick").textContent = "";
+    note.textContent = "已重置。换个例子或换个 temperature 再试试。";
+  });
+  note.textContent = "提示 · " + ex.tip;
+  draw();
+}
+
+/* --- 2. RAG 流程 --- */
+function initRagWidget(box){
+  const lane = (arr) => arr.map((n,i)=>
+    (i>0?'<span class="farrow"></span>':"")
+    + '<div class="fnode" data-tip="'+n[1]+'">'+n[0]+'</div>').join("");
+  box.innerHTML =
+    '<div class="widget">'
+    + '<div class="flow-lane"><span class="lane-label">离线索引·一次</span>'+lane(RAG_NODES.lane1)+'</div>'
+    + '<div class="flow-link">每次提问时，从向量库取回<b>最相关的 K 个文本块</b> ↓</div>'
+    + '<div class="flow-lane"><span class="lane-label">在线问答·每次</span>'+lane(RAG_NODES.lane2)+'</div>'
+    + '<div class="flow-cap" id="ragCap">把鼠标悬停（或点按）任意节点，查看它在做什么、为什么必要。</div>'
+    + '<div class="w-cap">记住两条线的分工：上半条流水线在搭建知识库时只跑一次；下半条在用户每次提问时都会完整执行一遍。RAG 的效果瓶颈，八成出在「切分」和「检索」两站。</div>'
+    + '</div>';
+  const cap = box.querySelector("#ragCap");
+  box.querySelectorAll(".fnode").forEach(n => {
+    const show = () => {
+      box.querySelectorAll(".fnode").forEach(m=>m.classList.remove("hot"));
+      n.classList.add("hot");
+      cap.textContent = n.dataset.tip;
+      cap.classList.add("hot");
+    };
+    n.addEventListener("mouseenter", show);
+    n.addEventListener("click", show);
+  });
+}
+
+/* --- 3. 图状态机 --- */
+function initGraphWidget(box){
+  box.innerHTML =
+    '<div class="widget">'
+    + '<svg class="graph-svg" viewBox="0 0 720 290">'
+      + '<defs><marker id="arrw" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">'
+      + '<path d="M0,0 L8,4 L0,8 z" fill="var(--line2)"/></marker></defs>'
+      + '<circle cx="360" cy="26" r="7" fill="var(--muted)"/>'
+      + '<text x="378" y="30" class="g-lbl">START</text>'
+      + '<path id="e0" class="g-edge" d="M360,33 L360,56" marker-end="url(#arrw)"/>'
+      + '<rect id="gAgent" class="g-node" x="270" y="56" width="180" height="58" rx="12"/>'
+      + '<text x="360" y="80" class="g-txt">agent · 决策</text>'
+      + '<text x="360" y="99" class="g-sub">读状态 → 决定下一步</text>'
+      + '<path id="e1" class="g-edge" d="M360,114 L360,150" marker-end="url(#arrw)"/>'
+      + '<polygon id="gRoute" class="g-node" points="360,140 425,175 360,210 295,175"/>'
+      + '<text x="360" y="180" class="g-txt">路由</text>'
+      + '<path id="e2" class="g-edge" d="M360,210 L360,236" marker-end="url(#arrw)"/>'
+      + '<text x="368" y="228" class="g-lbl">要调用工具</text>'
+      + '<rect id="gTool" class="g-node" x="270" y="236" width="180" height="48" rx="12"/>'
+      + '<text x="360" y="256" class="g-txt">tool · 执行</text>'
+      + '<text x="360" y="272" class="g-sub">解析参数 → 执行 → 写回状态</text>'
+      + '<path id="e4" class="g-edge" d="M270,260 C160,260 160,85 270,85" marker-end="url(#arrw)"/>'
+      + '<text x="150" y="175" class="g-lbl">带着结果回到模型</text>'
+      + '<path id="e3" class="g-edge" d="M425,175 L560,175 C620,175 640,140 640,110" marker-end="url(#arrw)"/>'
+      + '<text x="545" y="163" class="g-lbl">不再需要工具</text>'
+      + '<circle cx="640" cy="85" r="9" fill="var(--muted)"/>'
+      + '<text x="640" y="115" class="g-lbl" style="font-weight:700">END</text>'
+    + '</svg>'
+    + '<div class="graph-cap" id="gCap">▶ 自动演示中：观察 token 如何在环里流动</div>'
+    + '<div class="w-cap">这个环就是 Agent 与普通程序的根本区别：<b>流程不是写死的</b>——每一圈都由 LLM 重新决定「继续调用工具」还是「给出最终答案」（条件边）。每个节点执行完，Checkpointer 会自动存档一次状态，所以任何时刻都能中断、恢复、回放。</div>'
+    + '</div>';
+  let ph = 0;
+  const cap = box.querySelector("#gCap");
+  const tick = () => {
+    box.querySelectorAll(".g-node,.g-edge").forEach(el => el.classList.remove("lit"));
+    const p = GRAPH_PHASES[ph];
+    const n = box.querySelector("#"+p.node), e = box.querySelector("#"+p.edge);
+    if(n) n.classList.add("lit");
+    if(e) e.classList.add("lit");
+    cap.textContent = p.txt;
+    ph = (ph+1) % GRAPH_PHASES.length;
+  };
+  tick();
+  widgetTimers.push(setInterval(tick, 2100));
+}
+
+/* --- 4. ReAct 逐步演示 --- */
+function initReactWidget(box){
+  const TAGS = {user:"用户", thought:"Thought", action:"Action", observation:"Observation", final:"Final"};
+  let step = 0, playing = null;
+  box.innerHTML =
+    '<div class="widget">'
+    + '<div class="react-log" id="rLog"><div style="text-align:center;color:var(--muted);font-size:13px;padding:24px 0">任务：帮我看看北京今天适不适合跑步<br>点「▶ 自动播放」或「下一步」，观察模型如何一步步思考</div></div>'
+    + '<div class="react-legend"><span>Thought = 思考</span><span>Action = 调用工具</span><span>Observation = 工具返回</span><span>Final = 最终答案</span></div>'
+    + '<div class="react-btns">'
+    + '<button class="wbtn" id="rPlay">▶ 自动播放</button>'
+    + '<button class="wbtn ghost" id="rNext">下一步 ▸</button>'
+    + '<button class="wbtn ghost" id="rReset">↺ 重置</button></div>'
+    + '<div class="w-cap">注意循环的本质：模型<b>自己决定</b>先查什么、查完够不够、要不要继续——这就是「Agent 自主性」的含义。如果 Observation 返回的是错误（如城市查不到），下一轮 Thought 就应该换思路——这正是错误自愈设计要利用的行为。</div>'
+    + '</div>';
+  const log = box.querySelector("#rLog");
+  function render(){
+    log.innerHTML = REACT_STEPS.slice(0, step).map(s =>
+      '<div class="r-line '+s.t+'"><span class="r-tag">'+TAGS[s.t]+'</span><span class="r-x">'+s.x+'</span></div>'
+    ).join("") || '<div style="text-align:center;color:var(--muted);font-size:13px;padding:24px 0">已重置</div>';
+    log.scrollTop = log.scrollHeight;
+    const done = step >= REACT_STEPS.length;
+    box.querySelector("#rNext").disabled = done;
+    box.querySelector("#rPlay").disabled = done;
+    if(done){ stopPlay(); }
+  }
+  function stopPlay(){
+    if(playing){ clearInterval(playing); playing = null;
+      box.querySelector("#rPlay").textContent = "▶ 自动播放"; }
+  }
+  box.querySelector("#rNext").addEventListener("click", () => { stopPlay(); step++; render(); });
+  box.querySelector("#rPlay").addEventListener("click", () => {
+    if(playing){ stopPlay(); return; }
+    box.querySelector("#rPlay").textContent = "⏸ 暂停";
+    playing = setInterval(() => { step++; render(); }, 1300);
+    widgetTimers.push(playing);
+  });
+  box.querySelector("#rReset").addEventListener("click", () => { stopPlay(); step = 0; render(); });
+  render();
+}
+
+/* --- 5. 上下文窗口模拟 --- */
+function initCtxWidget(box){
+  const WIN = 100;
+  const SEGS = [
+    {k:"sys",  name:"系统提示词", tk:2,  c:"#8a90b0"},
+    {k:"tool", name:"工具定义",   tk:3,  c:"#9a8ab5"},
+    {k:"mem",  name:"长期记忆",   tk:1,  c:"#b5899a"},
+    {k:"ret",  name:"检索内容",   tk:4,  c:"#c2a375"}
+  ];
+  let hist = 3, compressed = false;
+  box.innerHTML =
+    '<div class="widget">'
+    + '<div style="font-size:13px;color:var(--muted);margin-bottom:8px">模拟一个 100K token 的上下文窗口，观察它如何被逐渐填满、以及「压缩」如何抢救它：</div>'
+    + '<div id="ctxHost"><div class="ctx-bar" id="ctxBar"></div>'
+    + '<div class="ctx-nums" id="ctxNums"></div>'
+    + '<div class="ctx-warn" id="ctxWarn">窗口已满：继续对话会报错，或最早的历史被截断——模型开始「失忆」。此时唯一的解法就是压缩（摘要）。</div></div>'
+    + '<div class="ctx-legend" id="ctxLg"></div>'
+    + '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'
+    + '<button class="wbtn" id="ctxAdd">再聊 10 轮</button>'
+    + '<button class="wbtn ghost" id="ctxComp">触发压缩（摘要）</button>'
+    + '<button class="wbtn ghost" id="ctxReset">↺ 重置</button></div>'
+    + '<div class="w-cap">这就是 Claude Code / Manus 等生产级 Agent 每天在做的事：监控窗口水位 → 超过阈值自动把旧对话摘要成一小段 → 释放空间继续干活。压缩的代价是丢失细节——所以「保留什么」是上下文工程的核心设计问题。</div>'
+    + '</div>';
+
+  const bar = box.querySelector("#ctxBar"), nums = box.querySelector("#ctxNums"),
+        lg = box.querySelector("#ctxLg"), warn = box.querySelector("#ctxWarn"),
+        comp = box.querySelector("#ctxComp"), host = box.querySelector("#ctxHost");
+
+  function render(){
+    const used = SEGS.reduce((n,s)=>n+s.tk,0) + hist;
+    const free = Math.max(0, WIN - used);
+    const full = free <= 0;
+    host.classList.toggle("ctx-full", full);
+    warn.style.display = full ? "block" : "none";
+    bar.innerHTML = SEGS.map(s =>
+      '<div class="ctx-seg" style="width:'+(s.tk/WIN*100)+'%;background:'+s.c+'"><span>'+s.name+'</span></div>').join("")
+      + '<div class="ctx-seg'+(compressed?"":"")+'" style="width:'+(hist/WIN*100)+'%;background:'+(compressed?"#84a892":"#73919e")+'"><span>'+(compressed?"对话摘要":"对话历史")+'</span></div>'
+      + '<div class="ctx-seg ctx-free" style="width:'+(free/WIN*100)+'%"><span>剩余 '+(free>6?free+"K":"")+'</span></div>';
+    nums.innerHTML = '<span>窗口总额：<b>100K</b></span><span>已用：<b>'+Math.min(used,WIN)+'K</b></span>'
+      + '<span>对话历史：<b>'+hist+'K</b></span><span>剩余：<b>'+free+'K</b></span>'
+      + (full?'<span style="color:#c98a8a">已耗尽</span>':'');
+    lg.innerHTML = SEGS.map(s=>'<span class="ctx-lg"><i style="background:'+s.c+'"></i>'+s.name+' '+s.tk+'K</span>').join("")
+      + '<span class="ctx-lg"><i style="background:'+(compressed?"#84a892":"#73919e")+'"></i>'+(compressed?"对话摘要 ":"对话历史 ")+hist+'K</span>';
+    comp.disabled = hist < 15;
+    comp.classList.toggle("glow", hist >= 30);
+    comp.textContent = compressed ? "再压缩一次" : "触发压缩（摘要）";
+  }
+  box.querySelector("#ctxAdd").addEventListener("click", () => {
+    hist = Math.min(hist + 9, 95 - SEGS.reduce((n,s)=>n+s.tk,0) + 5);
+    compressed = false;
+    render();
+  });
+  comp.addEventListener("click", () => {
+    if(comp.disabled) return;
+    hist = Math.max(4, Math.round(hist * 0.18));
+    compressed = true;
+    render();
+  });
+  box.querySelector("#ctxReset").addEventListener("click", () => { hist = 3; compressed = false; render(); });
+  render();
+}
+
+/* --- 6. Evals 评测回归模拟器 --- */
+const EVAL_CASES = [
+  {name:"单轮问答",      v:[1,1,1]},
+  {name:"多轮上下文",    v:[1,1,1]},
+  {name:"工具选择",      v:[1,0,1]},
+  {name:"参数抽取",      v:[0,1,1]},
+  {name:"拒答边界",      v:[0,0,1]},
+  {name:"长文档摘要",    v:[0,1,1]},
+  {name:"数学计算",      v:[0,0,1]},
+  {name:"多步规划",      v:[0,0,1]},
+  {name:"格式遵循",      v:[1,1,0]},
+  {name:"英文长难句",    v:[0,0,1]}
+];
+const EVAL_VERSIONS = [
+  {label:"Prompt v1（基线）", note:"最初的 prompt：能跑，但不少 case 靠运气。"},
+  {label:"Prompt v2（加了 Few-shot）", note:"Few-shot 让格式类 case 全过了——但注意：有一个原本通过的 case 反而挂了！"},
+  {label:"Prompt v3（Few-shot + CoT）", note:"加思维链后整体最强。代价：平均延迟和 token 成本上升（工程取舍）。"}
+];
+
+function initEvalsWidget(box){
+  box.innerHTML =
+    '<div class="widget">'
+    + '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">这是 10 条真实用例组成的<b>评测集</b>。切换 prompt 版本再「跑评测」，观察两件事：<b>① 通过率变化</b>；<b>② 回归</b>——改好一部分 case 时，是否弄坏了原本通过的 case。</div>'
+    + '<div class="tk-chips" id="evVers"></div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+    + '<button class="wbtn" id="evRun">▶ 跑评测（10 条用例）</button>'
+    + '<button class="wbtn ghost" id="evAll" disabled>三版对比</button></div>'
+    + '<div class="ev-note" id="evNote">先跑一遍 v1 作为基线，再切 v2 跑——对比两次结果，你会亲眼看到「回归」。</div>'
+    + '<div class="ev-grid" id="evGrid"></div>'
+    + '<div class="ev-summary" id="evSum"></div>'
+    + '<div class="w-cap">这就是「数据驱动优化」的闭环：改 prompt / 换模型 / 调工具 → <b>必须重跑评测</b> → 看通过率与回归。没有这一步，所有优化都是「感觉变好了」。真实项目里评测集会从坏 case 中持续补充，越长越大。</div>'
+    + '</div>';
+
+  let ver = 0, ran = {}, grid = box.querySelector("#evGrid"), sum = box.querySelector("#evSum"),
+      note = box.querySelector("#evNote"), allBtn = box.querySelector("#evAll");
+
+  function renderVers(){
+    box.querySelector("#evVers").innerHTML = EVAL_VERSIONS.map((v,i)=>
+      '<span class="tk-chip'+(i===ver?" on":"")+'" data-i="'+i+'">'+v.label+'</span>').join("");
+    box.querySelectorAll("#evVers .tk-chip").forEach(ch => ch.addEventListener("click", () => {
+      ver = +ch.dataset.i; renderVers();
+      note.textContent = "提示 · " + EVAL_VERSIONS[ver].note + (ran[ver] !== undefined ? "（本版本上次得分：" + ran[ver] + "/10）" : "");
+    }));
+  }
+  function cellHTML(res, hot){
+    return '<span class="ev-cell '+(res===1?"pass":"fail")+(hot?" reg":"")+'">'+(res===1?"✓":"✗")+'</span>';
+  }
+  function render(){
+    const cases = EVAL_CASES.map((c,i)=>({c,i,res:c.v[ver]}));
+    const prevKey = ver-1;
+    grid.innerHTML = cases.map(({c,i,res})=>{
+      const reg = prevKey in ran && c.v[prevKey]===1 && res===0;
+      return '<div class="ev-item"><span class="ev-name">'+c.name+'</span>'+cellHTML(res, reg)+(reg?'<span class="ev-reg">回归</span>':'')+'</div>';
+    }).join("");
+    const pass = cases.filter(x=>x.res===1).length;
+    if(ran[ver] !== undefined){
+      sum.innerHTML = '<b>'+EVAL_VERSIONS[ver].label+'</b>：通过 <b class="ev-score">'+pass+'/10</b>'
+        + (prevKey in ran ? '（上一版 '+ran[prevKey]+'/10，'+(pass>ran[prevKey]?"提升 ↑":pass<ran[prevKey]?"下降 ↓":"持平")+'）' : '');
+    }
+  }
+  function run(v){
+    let i = 0;
+    const timer = setInterval(() => {
+      if(i >= EVAL_CASES.length){
+        clearInterval(timer);
+        ran[v] = EVAL_CASES.filter(c=>c.v[v]===1).length;
+        if(Object.keys(ran).length >= 1) allBtn.disabled = Object.keys(ran).length < 2 ? allBtn.disabled : false;
+        if(Object.keys(ran).length >= 2) allBtn.disabled = false;
+        note.textContent = "评测完成：" + EVAL_VERSIONS[v].label + " 通过 " + ran[v] + "/10。换个版本再跑，对比结果。";
+        return;
+      }
+      ver = v; renderVers();
+      const partial = EVAL_CASES.map((c,ci)=>({c,ci,res:ci<=i?c.v[v]:null}));
+      grid.innerHTML = partial.map(({c,ci,res})=>
+        '<div class="ev-item"><span class="ev-name">'+c.name+'</span>'
+        + (res===null?'<span class="ev-cell wait">…</span>':cellHTML(res,false)) + '</div>').join("");
+      i++;
+    }, 220);
+    widgetTimers.push(timer);
+  }
+  box.querySelector("#evRun").addEventListener("click", () => run(ver));
+  allBtn.addEventListener("click", () => {
+    let html = '<div class="ev-compare">';
+    EVAL_VERSIONS.forEach((v,vi)=>{
+      if(ran[vi] === undefined) return;
+      const p = ran[vi];
+      html += '<div class="ev-bar-row"><span class="ev-bar-lbl">'+v.label+'</span>'
+        + '<div class="ev-bar"><i style="width:'+(p*10)+'%"></i></div><span class="ev-bar-n">'+p+'/10</span></div>';
+    });
+    html += '</div><div class="ev-compare-note">注意回归案例：v2 让「参数抽取」通过了，却弄坏了「工具选择」——所以每次改动都要全量重跑，而不能只看总分。</div>';
+    sum.innerHTML = html;
+  });
+  renderVers(); render();
+}
+
+/* ============================================================
+   六、术语表
+============================================================ */
+function renderGlossary(filter){
+  const list = document.getElementById("glossList");
+  const f = (filter||"").trim().toLowerCase();
+  const items = GLOSSARY.filter(g => !f || g.t.toLowerCase().includes(f) || g.d.toLowerCase().includes(f));
+  list.innerHTML = items.length ? items.map(g =>
+    '<div class="g-term"><b>'+g.t+'</b><span class="g-st">阶段 '+g.s+'</span><p>'+g.d+'</p></div>'
+  ).join("") : '<div class="g-empty">没有匹配的术语，换个关键词试试</div>';
+}
+document.getElementById("glossBtn").addEventListener("click", () => {
+  renderGlossary("");
+  document.getElementById("glossMask").classList.add("show");
+  setTimeout(() => document.getElementById("glossSearch").focus(), 50);
+});
+document.getElementById("glossClose").addEventListener("click", () =>
+  document.getElementById("glossMask").classList.remove("show"));
+document.getElementById("glossMask").addEventListener("click", e => {
+  if(e.target === e.currentTarget) e.currentTarget.classList.remove("show");
+});
+document.getElementById("glossSearch").addEventListener("input", e => renderGlossary(e.target.value));
+
+/* ============================================================
+   七、主题 / 快捷键 / 指南 / 重置 / 初始化
+============================================================ */
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  themeBtn.innerHTML = (t === "dark" ? ic("sun",12,2) : ic("moon",12,2)).replace("<svg ",'<svg style="vertical-align:-1.5px;margin-right:5px" ') + (t === "dark" ? "浅色" : "深色");
+  localStorage.setItem("agentLearnTheme", t);
+}
+applyTheme(localStorage.getItem("agentLearnTheme") || "dark");
+themeBtn.addEventListener("click", () =>
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+/* ---------- 界面主题（theme-factory 主题库适配） ---------- */
+const PALETTES = [
+  ["galaxy",  "Midnight Galaxy"],
+  ["tech",    "Tech Innovation"],
+  ["ocean",   "Ocean Depths"],
+  ["sunset",  "Sunset Boulevard"],
+  ["minimal", "Modern Minimalist"]
+];
+const palSel = document.getElementById("paletteBtn");
+PALETTES.forEach(([v, label]) => {
+  const o = document.createElement("option");
+  o.value = v; o.textContent = label;
+  palSel.appendChild(o);
+});
+function applyPalette(p){
+  if(!PALETTES.some(([v]) => v === p)) p = "galaxy";
+  document.documentElement.dataset.palette = p;
+  localStorage.setItem("agentLearnPalette", p);
+  palSel.value = p;
+}
+palSel.addEventListener("change", () => applyPalette(palSel.value));
+applyPalette(localStorage.getItem("agentLearnPalette") || "galaxy");
+
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if(e.key === "ArrowRight") go(current+1);
+  if(e.key === "ArrowLeft") go(current-1);
+  if(e.key === "Escape") document.getElementById("glossMask").classList.remove("show");
+});
+
+if(localStorage.getItem("agentLearnGuideHidden") === "1"){
+  document.getElementById("guide").style.display = "none";
+}
+document.getElementById("guideClose").addEventListener("click", () => {
+  document.getElementById("guide").style.display = "none";
+  localStorage.setItem("agentLearnGuideHidden", "1");
+});
+
+/* ---------- 进度导出 / 导入 ---------- */
+const VALID_IDS = new Set();
+STAGES.forEach(s => {
+  s.groups.forEach(g => g.items.forEach(it => VALID_IDS.add(it.id)));
+  s.practice.forEach(p => VALID_IDS.add(p.id));
+  s.checkpoints.forEach(c => VALID_IDS.add(c.id));
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const payload = { app:"agent-learning-workbench", version:1, exportedAt:new Date().toISOString(), progress };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "agent-learning-progress-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("进度已导出，请妥善保存这个 JSON 文件");
+});
+document.getElementById("importBtn").addEventListener("click", () =>
+  document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const src = data && typeof data === "object" ? (data.progress || data) : null;
+      if(!src || typeof src !== "object") throw new Error("bad");
+      let n = 0;
+      Object.keys(src).forEach(k => { if(VALID_IDS.has(k) && src[k] === true){ progress[k] = true; n++; } });
+      if(!n){ toast("文件里没有找到有效的学习进度"); return; }
+      save();
+      renderHeader(); renderStepper(); renderSidebar(); renderStage();
+      toast("已导入 " + n + " 条学习进度");
+    } catch(err){ toast("文件解析失败，请确认是本工作台导出的 JSON"); }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(confirm("确定要清空全部学习进度吗？此操作不可恢复。")){
+    progress = {};
+    save();
+    renderHeader(); renderStepper(); renderSidebar(); renderStage();
+    toast("进度已重置，重新出发！");
+  }
+});
+
+(function init(){
+  const m = location.hash.match(/^#s(\d+)$/);
+  if(m && +m[1] >= 1 && +m[1] <= STAGES.length) current = +m[1] - 1;
+  renderHeader(); renderStepper(); renderSidebar(); renderStage();
+})();
+
+
+
+/* ============================================================
+   八、命令面板（Ctrl+K 全局搜索，参考 shadcn/ui cmdk）
+============================================================ */
+let CMDK_INDEX = null;
+let cmdkOpenState = false, cmdkQuery = "", cmdkSel = 0, cmdkRows = [];
+
+function buildCmdkIndex(){
+  const idx = [];
+  const push = (kind, ic, title, sub, extra, go) =>
+    idx.push({kind, ic, title, sub, search:(title+" "+sub+" "+(extra||"")).toLowerCase(), go});
+  STAGES.forEach((s,si)=>{
+    push("stage", ic(s.icon,14), "阶段 "+(si+1)+"："+s.title, s.tagline, "",
+      ()=>go(si));
+    s.groups.forEach(g=>g.items.forEach(it=>{
+      push("item",ic("book-open",14),it.t,"阶段 "+(si+1)+" · "+s.title+" / "+g.name, it.d,
+        ()=>jumpTo(si,"loc-"+it.id));
+    }));
+    s.resources.forEach((r,ri)=>{
+      push("res",ic("library",14),r.name,"阶段 "+(si+1)+" 资源 · "+s.title, r.desc,
+        ()=>jumpTo(si,"res-"+s.id+"-"+ri));
+    });
+  });
+  GLOSSARY.forEach(gt=>{
+    push("gloss",ic("book-open",14),gt.t,"术语 · "+gt.d.slice(0,34)+"…", gt.d,
+      ()=>openGlossFromCmdk(gt.t));
+  });
+  return idx;
+}
+const KIND_LABEL = {stage:"阶段",item:"知识点",res:"资源",gloss:"术语"};
+const KIND_ORDER = ["stage","item","res","gloss"];
+
+function jumpTo(si, elId){
+  go(si);
+  setTimeout(()=>{
+    const el = document.getElementById(elId);
+    if(!el) return;
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.classList.add("flash");
+    setTimeout(()=>el.classList.remove("flash"), 1900);
+  }, 160);
+}
+function openGlossFromCmdk(term){
+  document.getElementById("glossMask").classList.add("show");
+  const inp = document.getElementById("glossSearch");
+  inp.value = term;
+  renderGlossary(term);
+  setTimeout(()=>{
+    const first = document.querySelector(".g-term");
+    if(first){
+      first.scrollIntoView({behavior:"smooth",block:"center"});
+      first.style.transition = "box-shadow .3s";
+      first.style.borderRadius = "10px";
+      first.classList.add("flash");
+      setTimeout(()=>first.classList.remove("flash"), 1900);
+    }
+  }, 120);
+}
+
+function hi(text, q){
+  if(!q) return text;
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if(i < 0) return text;
+  return text.slice(0,i) + "<mark>" + text.slice(i, i+q.length) + "</mark>" + text.slice(i+q.length);
+}
+
+function cmdkFilter(){
+  if(!CMDK_INDEX) CMDK_INDEX = buildCmdkIndex();
+  const q = cmdkQuery.trim().toLowerCase();
+  let hits;
+  if(!q){
+    hits = CMDK_INDEX.slice(0, 12); // 空查询：展示阶段入口
+  } else {
+    const starts = [], incl = [];
+    for(const x of CMDK_INDEX){
+      const t = x.title.toLowerCase();
+      if(t.startsWith(q)) starts.push(x);
+      else if(x.search.includes(q)) incl.push(x);
+    }
+    hits = starts.concat(incl).slice(0, 28);
+  }
+  // 分组排序
+  const groups = [];
+  KIND_ORDER.forEach(k=>{
+    const g = hits.filter(x=>x.kind===k);
+    if(g.length) groups.push({kind:k, rows:g});
+  });
+  return {groups, flat: groups.reduce((n,g)=>n.concat(g.rows),[])};
+}
+
+function cmdkRender(){
+  const list = document.getElementById("cmdkList");
+  const {groups, flat} = cmdkFilter();
+  cmdkRows = flat;
+  if(cmdkSel >= cmdkRows.length) cmdkSel = Math.max(0, cmdkRows.length - 1);
+  document.getElementById("cmdkCount").textContent = cmdkRows.length ? cmdkRows.length + " 个结果" : "";
+  if(!flat.length){
+    list.innerHTML = '<div class="cmdk-empty">没有找到「'+cmdkQuery.replace(/</g,"&lt;")+'」<br>换个关键词试试，或按 ESC 关闭</div>';
+    return;
+  }
+  let html = "";
+  groups.forEach(g=>{
+    html += '<div class="cmdk-group">'+KIND_LABEL[g.kind]+"</div>";
+    g.rows.forEach(r=>{
+      const sel = cmdkRows.indexOf(r) === cmdkSel ? " sel" : "";
+      html += '<div class="cmdk-row'+sel+'" data-i="'+cmdkRows.indexOf(r)+'">'
+        + '<span class="c-ic">'+r.ic+'</span>'
+        + '<span class="c-tt"><b>'+hi(r.title, cmdkQuery)+'</b><span>'+r.sub.replace(/</g,"&lt;")+"</span></span>"
+        + '<span class="c-kd">'+KIND_LABEL[r.kind]+"</span></div>";
+    });
+  });
+  list.innerHTML = html;
+  list.querySelectorAll(".cmdk-row").forEach(row=>{
+    row.addEventListener("mouseenter", ()=>{ cmdkSel = +row.dataset.i; cmdkPaint(); });
+    row.addEventListener("click", ()=>cmdkExec());
+  });
+}
+function cmdkPaint(){
+  const list = document.getElementById("cmdkList");
+  list.querySelectorAll(".cmdk-row").forEach(row=>{
+    row.classList.toggle("sel", +row.dataset.i === cmdkSel);
+  });
+  const sel = list.querySelector(".cmdk-row.sel");
+  if(sel) sel.scrollIntoView({block:"nearest"});
+}
+function cmdkExec(){
+  const r = cmdkRows[cmdkSel];
+  if(!r) return;
+  cmdkClose();
+  setTimeout(()=>r.go(), 60);
+}
+function cmdkOpen(){
+  cmdkOpenState = true; cmdkQuery = ""; cmdkSel = 0;
+  document.getElementById("cmdkMask").classList.add("show");
+  const inp = document.getElementById("cmdkInput");
+  inp.value = "";
+  cmdkRender();
+  setTimeout(()=>inp.focus(), 30);
+}
+function cmdkClose(){
+  cmdkOpenState = false;
+  document.getElementById("cmdkMask").classList.remove("show");
+}
+
+document.getElementById("searchTrigger").addEventListener("click", cmdkOpen);
+document.getElementById("cmdkMask").addEventListener("click", e=>{
+  if(e.target === e.currentTarget) cmdkClose();
+});
+document.getElementById("cmdkInput").addEventListener("input", e=>{
+  cmdkQuery = e.target.value; cmdkSel = 0; cmdkRender();
+});
+document.addEventListener("keydown", e=>{
+  if((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")){
+    e.preventDefault();
+    cmdkOpenState ? cmdkClose() : cmdkOpen();
+    return;
+  }
+  if(!cmdkOpenState) return;
+  if(e.key === "Escape"){ e.preventDefault(); cmdkClose(); }
+  else if(e.key === "ArrowDown"){ e.preventDefault(); cmdkSel = Math.min(cmdkSel+1, cmdkRows.length-1); cmdkPaint(); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); cmdkSel = Math.max(cmdkSel-1, 0); cmdkPaint(); }
+  else if(e.key === "Enter"){ e.preventDefault(); cmdkExec(); }
+});
+
+/* ============================================================
+   九、顶部阅读进度条
+============================================================ */
+(function(){
+  const bar = document.getElementById("scrollbar");
+  let ticking = false;
+  window.addEventListener("scroll", ()=>{
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(()=>{
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      bar.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + "%";
+      ticking = false;
+    });
+  }, {passive:true});
+})();
+
+</script>
+</body>
+</html>
